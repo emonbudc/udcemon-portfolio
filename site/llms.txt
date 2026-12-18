@@ -1,0 +1,29 @@
+# মোঃ আব্দুল্লাহ আল ইমন (Md Abdullah Al Emon)
+
+> ওয়েব ও Android ডেভেলপার, বগুড়া, বাংলাদেশ। বগুড়া থেকে ওয়েব-ভিত্তিক টুলস তৈরি করেন কম্পিউটার দোকান, UDC উদ্যোক্তা ও ইউনিয়ন পরিষদের কর্মীদের দৈনন্দিন কাজ সহজ করতে। মূল কাজ Repdoc ও BDRIS Tools; পাশাপাশি Android অ্যাপ VidGrab এবং ব্রাউজার এক্সটেনশনও তৈরি করেন।
+
+## পরিচিতি
+
+- নাম: মোঃ আব্দুল্লাহ আল ইমন (Md Abdullah Al Emon), পরিচিত নাম: ইমন, UDC Emon
+- পেশা: ওয়েব ও Android ডেভেলপার
+- অবস্থান: বগুড়া, বাংলাদেশ
+- ওয়েবসাইট: https://udcemon.me/
+- GitHub: https://github.com/emonbudc
+- যোগাযোগ: support@repdoc.xyz, https://udcemon.me/contact
+
+## প্রজেক্ট
+
+- [VidGrab](https://udcemon.me/projects): Android ভিডিও ডাউনলোডার ব্রাউজার অ্যাপ (Kotlin, ইন-অ্যাপ ব্রাউজার, এক্সটেনশন সাপোর্ট)।
+- [Repdoc](https://repdoc.xyz): বাংলা ডকুমেন্ট টেমপ্লেট ও অপারেটর টুলসের ওয়েবসাইট কম্পিউটার দোকান, UDC উদ্যোক্তা ও ইউনিয়ন পরিষদের কর্মীদের জন্য।
+- [BDRIS Tools](https://tools.repdoc.xyz): জন্ম নিবন্ধন সংক্রান্ত কাজের ওয়েব টুলস।
+- [BDRIS PDF Download Extension](https://udcemon.me/projects): BDRIS ওয়েবসাইট থেকে PDF ডাউনলোডের Chrome এক্সটেনশন।
+
+## দক্ষতা
+
+PHP, Vanilla JavaScript, CSS, Kotlin, Android, Three.js, Motion, GSAP, MySQL/SQLite, Git/GitHub, Cloudflare।
+
+## পেজ
+
+- [হোম](https://udcemon.me/)
+- [প্রজেক্ট](https://udcemon.me/projects)
+- [যোগাযোগ](https://udcemon.me/contact)

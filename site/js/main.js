@@ -6,7 +6,10 @@ var saveData=navigator.connection&&navigator.connection.saveData;
 var header=document.querySelector('header');
 addEventListener('scroll',function(){header.classList.toggle('scrolled',scrollY>8)},{passive:true});
 var burger=document.querySelector('.burger'),links=document.querySelector('nav.links');
+function closeMenu(){if(links)links.classList.remove('open');if(burger)burger.setAttribute('aria-expanded','false')}
 if(burger)burger.addEventListener('click',function(){var o=links.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+if(links)links.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu()});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&links&&links.classList.contains('open')){closeMenu();burger.focus()}});
 var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear().toLocaleString('bn-BD',{useGrouping:false});
 // tilt card (pointer + touch hold), spring-ish return via CSS transition
 var tilt=document.querySelector('.tilt');
@@ -49,12 +52,12 @@ function initWave(){
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   scene.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.045,vertexColors:true,transparent:true,opacity:.8})));
-  var running=true,t0=performance.now();
+  var inView=true,lastFrame=0,t0=performance.now();
   function resize(){var w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   resize();addEventListener('resize',resize);
-  new IntersectionObserver(function(e){running=e[0].isIntersecting}).observe(canvas);
-  document.addEventListener('visibilitychange',function(){running=!document.hidden});
-  (function loop(now){requestAnimationFrame(loop);if(!running)return;
+  new IntersectionObserver(function(e){inView=e[0].isIntersecting}).observe(canvas);
+    (function loop(now){requestAnimationFrame(loop);if(!inView||document.hidden)return;
+    if(now-lastFrame<33)return;lastFrame=now;
     var t=(now-t0)/1000,p=geo.attributes.position.array;k=0;
     for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){p[k+1]=Math.sin(i*.32+t*1.4)*.28+Math.cos(j*.4+t)*.18;k+=3;}
     geo.attributes.position.needsUpdate=true;cam.lookAt(0,0,0);renderer.render(scene,cam);})(t0);
@@ -62,11 +65,15 @@ function initWave(){
 // contact form: validate -> spinner -> mailto + copy fallback
 var form=document.getElementById('contact-form');
 if(form)form.addEventListener('submit',function(e){e.preventDefault();
-  var name=form.name,email=form.email,msg=form.message,ok=true;
-  [[name,name.value.trim().length>1],[email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)],[msg,msg.value.trim().length>3]]
+  var name=form.name,email=form.email,msg=form.message,firstInvalid=null;
+  [[name,name.value.trim().length>1,'আপনার নাম লিখুন (অন্তত ২ অক্ষর)'],
+   [email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value),'সঠিক ইমেইল ঠিকানা লিখুন, যেমন name@example.com'],
+   [msg,msg.value.trim().length>3,'বার্তা লিখুন (অন্তত ৪ অক্ষর)']]
   .forEach(function(pair){var el=pair[0],valid=pair[1];el.setAttribute('aria-invalid',!valid);
-    el.parentElement.querySelector('.err').textContent=valid?'':'সঠিকভাবে পূরণ করুন';if(!valid)ok=false;});
-  if(!ok)return;
+    var err=document.getElementById(el.getAttribute('aria-describedby'));
+    if(err)err.textContent=valid?'':pair[2];
+    if(!valid&&!firstInvalid)firstInvalid=el;});
+  if(firstInvalid){firstInvalid.focus();return;}
   var btn=form.querySelector('button[type=submit]');btn.disabled=true;
   btn.querySelector('.spinner').style.display='inline-block';
   var body='নাম: '+name.value+'\nইমেইল: '+email.value+'\n\n'+msg.value;

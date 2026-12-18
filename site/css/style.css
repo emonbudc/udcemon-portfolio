@@ -44,7 +44,7 @@ section{padding:44px 0}.alt{background:var(--paper);border-block:1px solid var(-
 .cta-band{background:var(--ink);color:var(--cream);border-radius:20px;padding:30px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
 .cta-band .btn{border-color:var(--cream);color:var(--cream)}
 form{display:grid;gap:14px}label{font-weight:700;font-size:14px}
-input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;background:#fff;margin-top:5px}
+input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:16px;background:#fff;margin-top:5px}
 input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--red)}
 .err{color:var(--red-d);font-size:13px;min-height:1em}
 .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
@@ -52,13 +52,14 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--red)
 button[disabled]{opacity:.65;cursor:wait}
 footer{background:#171310;color:#e9dfd2;padding:34px 0 26px;margin-top:10px}
 .foot{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}
-.foot a{color:#e9dfd2;text-decoration:none}.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot a{color:#e9dfd2;text-decoration:none}.foot nav{display:flex;gap:6px 18px;flex-wrap:wrap}.foot nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px 2px}
 :focus-visible{outline:3px solid rgba(217,35,35,.55);outline-offset:2px}
-.reveal{opacity:0;transform:translateY(18px)}
+.js .reveal{opacity:0;transform:translateY(18px)}
 .no-anim .reveal{opacity:1;transform:none}
+h2.card-title{font-size:18px;margin:0 0 6px}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){h1{font-size:24px}.grid{grid-template-columns:1fr}
 nav.links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--paper);flex-direction:column;padding:10px 20px 16px;border-bottom:1px solid var(--line);gap:2px}
 nav.links.open{display:flex}.burger{display:block}.brand span.name{font-size:15px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none}.tilt{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none}.tilt{transition:none}}
 @media print{header,.burger,.cta-row,#wave{display:none}body{background:#fff}}
