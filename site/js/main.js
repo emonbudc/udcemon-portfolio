@@ -87,3 +87,36 @@ if(form)form.addEventListener('submit',function(e){e.preventDefault();
   },700);
 });
 })();
+// gallery lightbox
+(function(){
+var items=[].slice.call(document.querySelectorAll('.gal button[data-full]'));
+if(!items.length)return;
+var lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','ছবি বড় করে দেখুন');
+lb.innerHTML='<img alt=""><div class="cap"></div><div class="bar"><button type="button" data-act="prev" aria-label="আগের ছবি"><span class="material-icons" aria-hidden="true">chevron_left</span></button><span class="count"></span><button type="button" data-act="next" aria-label="পরের ছবি"><span class="material-icons" aria-hidden="true">chevron_right</span></button><button type="button" data-act="close" aria-label="বন্ধ করুন"><span class="material-icons" aria-hidden="true">close</span></button></div>';
+document.body.appendChild(lb);
+var img=lb.querySelector('img'),cap=lb.querySelector('.cap'),count=lb.querySelector('.count'),cur=0,lastFocus=null;
+var bn=function(n){return n.toLocaleString('bn-BD',{useGrouping:false})};
+function show(i){cur=(i+items.length)%items.length;var b=items[cur];
+  img.src=b.getAttribute('data-full');img.alt=b.getAttribute('data-alt')||'';
+  cap.textContent=b.getAttribute('data-cap')||'';
+  count.textContent=bn(cur+1)+' / '+bn(items.length);}
+function open(i){lastFocus=document.activeElement;show(i);lb.classList.add('open');
+  document.body.style.overflow='hidden';lb.querySelector('[data-act=close]').focus();}
+function close(){lb.classList.remove('open');document.body.style.overflow='';
+  img.removeAttribute('src');if(lastFocus)lastFocus.focus();}
+items.forEach(function(b,i){b.addEventListener('click',function(){open(i)})});
+lb.addEventListener('click',function(e){
+  var act=e.target.closest('button')&&e.target.closest('button').getAttribute('data-act');
+  if(act==='close'||e.target===lb)close();
+  else if(act==='prev')show(cur-1);
+  else if(act==='next')show(cur+1);});
+addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')close();
+  else if(e.key==='ArrowLeft')show(cur-1);
+  else if(e.key==='ArrowRight')show(cur+1);});
+var tx=null;
+lb.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX},{passive:true});
+lb.addEventListener('touchend',function(e){if(tx===null)return;
+  var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(dx>48)show(cur-1);else if(dx<-48)show(cur+1);},{passive:true});
+})();
