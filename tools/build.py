@@ -177,6 +177,7 @@ body.dark{--green:#ff6b5e;--green-d:#ff8a80}
 .intro-on .hero{opacity:1}
 .intro-on .hero img.bg{opacity:1;transform:none}
 /* Hero lab layers 2026-12-21: icons static (bg), owner cutout floats/tilts in front */
+.hero img.bg{animation:none!important;transform:none!important}
 .hero .shade{z-index:1}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
