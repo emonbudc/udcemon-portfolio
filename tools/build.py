@@ -180,16 +180,13 @@ body.dark{--green:#ff6b5e;--green-d:#ff8a80}
 .hero .shade{z-index:1}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
-.hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(160,20,20,.35));
- -webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 82%,transparent 98%);
- mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 82%,transparent 98%);
+.hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(160,20,20,.28));
+ -webkit-mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
  animation:labFloat 5.5s ease-in-out infinite}
-.hero .lab-dust{position:absolute;left:-12%;right:-12%;bottom:-2%;height:34%;pointer-events:none;
- background:radial-gradient(circle,rgba(217,35,35,.75) 1.2px,transparent 1.8px) 0 0/17px 15px,
- radial-gradient(circle,rgba(255,150,60,.8) 1px,transparent 1.6px) 7px 9px/23px 19px,
- radial-gradient(circle,rgba(255,210,140,.9) 1.4px,transparent 2px) 3px 14px/29px 25px;
- -webkit-mask-image:linear-gradient(to top,#000 15%,transparent 92%);
- mask-image:linear-gradient(to top,#000 15%,transparent 92%)}
+/* Clean lower-body fade only — no particle/noise layer (owner 2026-12-21) */
+.hero .lab-dust{position:absolute;left:-18%;right:-18%;bottom:-2%;height:30%;pointer-events:none;
+ background:linear-gradient(to top,rgba(255,247,234,.88) 0%,rgba(255,247,234,.55) 34%,rgba(255,247,234,.18) 68%,transparent 100%)}
 @keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media(max-width:720px){.hero .lab-person-wrap{right:-13%;height:74%;opacity:.94}}
 @media(prefers-reduced-motion:reduce){.hero .lab-person{animation:none}}
