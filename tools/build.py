@@ -114,6 +114,9 @@ img{height:auto}
 #rotator{min-height:1.35em}
 .grad-text,.hero h1 .grad{background-image:linear-gradient(92deg,#e53935,#c62828)}
 .sqbtn,.soc,.lang button{min-width:24px;min-height:24px}
+body.dark{--green:#ff6b5e;--green-d:#ff8a80}
+.chip{min-height:24px}
+.field input:focus,.field select:focus,.field textarea:focus,.chat-input input:focus{outline:2px solid var(--green);outline-offset:1px}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -236,7 +239,8 @@ def fix_a11y(fragment):
             ty = re.search(r'type="([^"]+)"', tag)
             label = {"date": "Date", "time": "Time", "number": "Number"}.get(ty.group(1) if ty else "", "Input")
         return tag.replace("<" + m.group(1), f'<{m.group(1)} aria-label="{html.escape(label, quote=True)}"', 1)
-    return re.sub(r'<(input|textarea|select)[^>]*>', repl, fragment)
+    fragment = re.sub(r'<(input|textarea|select)[^>]*>', repl, fragment)
+    return fragment.replace('<svg class="icn">', '<svg class="icn" aria-hidden="true" focusable="false">')
 
 def page_html(fname, title, cls, shell_idx, desc, main):
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
@@ -260,6 +264,8 @@ def page_html(fname, title, cls, shell_idx, desc, main):
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="https://udcemon.me/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff7ea">
+<meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{FONTS}" rel="stylesheet">
