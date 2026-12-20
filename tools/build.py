@@ -109,7 +109,7 @@ for uri in uniq:
 
 # ---------- hero lab layers (2026-12-21): static icon bg + owner cutout ----------
 _lab_raw = open(os.path.join(ROOT, "src", "hero-lab-bg.webp"), "rb").read()
-_lab_h = h8(_lab_raw + b"lab1")[:6]
+_lab_h = h8(_lab_raw + b"lab2")[:6]
 _lab = Image.open(io.BytesIO(_lab_raw)).convert("RGB")
 _lw, _lh = _lab.size
 _crop_h = round(_lw * 686 / 1600)
@@ -119,21 +119,21 @@ for _tw in (800, 1280):
     _name = f"hero-lab-{_tw}-{_lab_h}"
     _out = os.path.join(IMGDIR, _name + ".webp")
     _lab.resize((_tw, round(_lab.size[1] * _tw / _lab.size[0])), Image.LANCZOS).save(
-        _out, "WEBP", quality=78, method=6)
+        _out, "WEBP", quality=84, method=6)
     LAB_BG.append((f"/assets/img/{_name}.webp", _tw))
     print(_name, os.path.getsize(_out))
 _cut_raw = open(os.path.join(ROOT, "src", "hero-cutout.webp"), "rb").read()
-_cut_h = h8(_cut_raw + b"cut1")[:6]
+_cut_h = h8(_cut_raw + b"cut2")[:6]
 _cut = Image.open(io.BytesIO(_cut_raw)).convert("RGBA").crop((90, 0, 1115, 1305))
 LAB_CUT = []
-for _tw in (320, 640):
+for _tw in (400, 800):
     _name = f"hero-cutout-{_tw}-{_cut_h}"
     _out = os.path.join(IMGDIR, _name + ".webp")
     _cut.resize((_tw, round(_cut.size[1] * _tw / _cut.size[0])), Image.LANCZOS).save(
-        _out, "WEBP", quality=80, method=6)
+        _out, "WEBP", quality=86, method=6)
     LAB_CUT.append((f"/assets/img/{_name}.webp", _tw))
     print(_name, os.path.getsize(_out))
-LAB_CUT_W, LAB_CUT_H = 640, round(_cut.size[1] * 640 / _cut.size[0])
+LAB_CUT_W, LAB_CUT_H = 800, round(_cut.size[1] * 800 / _cut.size[0])
 
 def fix_imgs(fragment, eager_hero=False):
     """Replace data-uri imgs with files; add dimensions/lazy/alt."""
@@ -177,10 +177,9 @@ body.dark{--green:#ff6b5e;--green-d:#ff8a80}
 .intro-on .hero{opacity:1}
 .intro-on .hero img.bg{opacity:1;transform:none}
 /* Hero lab layers 2026-12-21: icons static (bg), owner cutout floats/tilts in front */
-.hero{perspective:900px}
 .hero .shade{z-index:1}
 .hero .in{z-index:3}
-.hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;transform-origin:50% 88%;will-change:transform}
+.hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
 .hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(160,20,20,.35));
  -webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 82%,transparent 98%);
  mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 82%,transparent 98%);
@@ -191,15 +190,9 @@ body.dark{--green:#ff6b5e;--green-d:#ff8a80}
  radial-gradient(circle,rgba(255,210,140,.9) 1.4px,transparent 2px) 3px 14px/29px 25px;
  -webkit-mask-image:linear-gradient(to top,#000 15%,transparent 92%);
  mask-image:linear-gradient(to top,#000 15%,transparent 92%)}
-.hero .lab-scan{position:absolute;left:0;right:0;top:0;height:56px;z-index:2;pointer-events:none;
- background:linear-gradient(to bottom,transparent,rgba(217,35,35,.10) 72%,rgba(217,35,35,.38));
- animation:labScan 6.5s ease-in-out infinite}
-.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
- background:repeating-linear-gradient(0deg,rgba(160,20,20,.045) 0 1px,transparent 1px 4px)}
 @keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes labScan{0%,100%{transform:translateY(-60px);opacity:0}12%{opacity:1}50%{transform:translateY(402px);opacity:1}62%,99%{opacity:0}}
 @media(max-width:720px){.hero .lab-person-wrap{right:-13%;height:74%;opacity:.94}}
-@media(prefers-reduced-motion:reduce){.hero .lab-person,.hero .lab-scan{animation:none}.hero .lab-scan{display:none}}
+@media(prefers-reduced-motion:reduce){.hero .lab-person{animation:none}}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -309,7 +302,7 @@ if(location.hash.indexOf('#/')===0){
   if(file!==currentFile())render(file,null);
   else if(window.__initSite)window.__initSite();
 }else if(window.__initSite){window.__initSite();}
-// Hero lab parallax: icons stay static, owner cutout tilts (mouse / device tilt)
+// Hero lab: icons static, owner cutout only floats up/down (no tilt/rotation)
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var tx=0,ty=0,cx=0,cy=0,raf=null;
@@ -318,8 +311,7 @@ if(location.hash.indexOf('#/')===0){
     var el=document.querySelector('.hero .lab-person-wrap');
     if(!el)return;
     cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;
-    el.style.transform='translate3d('+(cx*10).toFixed(1)+'px,'+(cy*6).toFixed(1)+'px,0)'+
-      ' rotateY('+(cx*8).toFixed(2)+'deg) rotateX('+(-cy*5).toFixed(2)+'deg)';
+    el.style.transform='translate3d(0,'+(cy*8).toFixed(1)+'px,0)';
     if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)raf=requestAnimationFrame(frame);
   }
   function kick(){if(!raf)raf=requestAnimationFrame(frame);}
@@ -327,13 +319,11 @@ if(location.hash.indexOf('#/')===0){
     var hero=document.querySelector('.hero');if(!hero)return;
     var r=hero.getBoundingClientRect();
     if(e.clientY<r.top-80||e.clientY>r.bottom+80)return;
-    tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));
     ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
     kick();
   },{passive:true});
   window.addEventListener('deviceorientation',function(e){
     if(e.gamma==null||e.beta==null)return;
-    tx=Math.max(-1,Math.min(1,e.gamma/28));
     ty=Math.max(-1,Math.min(1,(e.beta-45)/28));
     kick();
   },{passive:true});
@@ -469,11 +459,11 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                             f'class="bg" src="{LAB_BG[1][0]}"', 1)
         _layer = (f'<div class="lab-person-wrap" aria-hidden="true">'
                   f'<img class="lab-person" src="{LAB_CUT[1][0]}" '
-                  f'srcset="{LAB_CUT[0][0]} 320w, {LAB_CUT[1][0]} 640w" '
+                  f'srcset="{LAB_CUT[0][0]} 400w, {LAB_CUT[1][0]} 800w" '
                   f'sizes="(max-width:720px) 45vw, 340px" width="{LAB_CUT_W}" height="{LAB_CUT_H}" '
                   f'alt="" fetchpriority="high" decoding="async">'
                   f'<div class="lab-dust"></div></div>'
-                  f'<div class="lab-scan" aria-hidden="true"></div>')
+)
         body = body.replace('<div class="shade"></div>', '<div class="shade"></div>' + _layer, 1)
     body = body.replace("<main>", '<main id="main-content" tabindex="-1">', 1)
     body = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: 'href="/' + (m.group(1) or "") + '"', body)
