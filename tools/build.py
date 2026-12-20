@@ -73,8 +73,8 @@ for uri in uniq:
         kind, specs = "avatar", [(300, f"avatar-{_dp_h}")]
     elif w > h:  # hero banner (about/tools banner keeps red-circle image)
         kind, specs = "hero", [(800, "hero-800"), (1600, "hero-1600")]
-    else:  # portrait card: old hero image (red circle, black polo) from 2026-12-21
-        _card_h = h8(raw + b"card-hero2-flip")[:6]
+    else:  # portrait card: owner jersey portrait from 2026-12-21
+        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey1")[:6]
         kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (510, f"portrait-510-{_card_h}")]
     if kind == "avatar":
         # Owner DP override (2026-12-21): src/dp.webp replaces embedded photo.
@@ -86,15 +86,18 @@ for uri in uniq:
         x0 = (dw - side) // 2; y0 = round(dh * 0.077)
         im = dp.crop((x0, y0, x0 + side, y0 + side))
         w, h = im.size
-    elif kind == "portrait" and _hero_embedded is not None:
-        # crop the person (right side, red circle) to card aspect 510/686;
-        # Available badge top-right + name overlay bottom stay in markup
-        hw, hh = _hero_embedded.size
-        cw = round(hh * 510 / 686)
-        x0 = max(0, min(hw - cw, round(hw * 0.775 - cw / 2)))
-        # flipped horizontally (owner 2026-12-21): he looks toward the
-        # description text on the right, not away from it
-        im = _hero_embedded.crop((x0, 0, x0 + cw, hh)).transpose(Image.FLIP_LEFT_RIGHT)
+    elif kind == "portrait":
+        # Owner-supplied jersey portrait (2026-12-21) replaces red-circle card.
+        # Crop to card aspect 510/686 keeping face upper area; badge/name
+        # overlay stay in markup. Slight warm tone to sit with maroon palette.
+        from PIL import ImageEnhance
+        card = Image.open(os.path.join(ROOT, "src", "about-card.webp")).convert("RGB")
+        cw, ch = card.size
+        th = round(cw * 686 / 510)
+        y0 = max(0, min(ch - th, 30))
+        im = card.crop((0, y0, cw, y0 + th))
+        im = ImageEnhance.Color(im).enhance(1.05)
+        im = ImageEnhance.Brightness(im).enhance(1.03)
         w, h = im.size
     srcs = []
     for tw, name in specs:
