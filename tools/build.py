@@ -168,9 +168,9 @@ img{height:auto}
 .hero img.bg{aspect-ratio:1600/686}
 .portrait img,.portrait-img{aspect-ratio:510/686;object-fit:cover}
 #rotator{min-height:1.35em}
-.grad-text,.hero h1 .grad{background-image:linear-gradient(92deg,#e53935,#c62828)}
+.grad-text,.hero h1 .grad{background-image:linear-gradient(92deg,#991b1b,#7f1d1d)}
 .sqbtn,.soc,.lang button{min-width:24px;min-height:24px}
-body.dark{--green:#ff6b5e;--green-d:#ff8a80}
+body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .chip{min-height:24px}
 .field input:focus,.field select:focus,.field textarea:focus,.chat-input input:focus{outline:2px solid var(--green);outline-offset:1px}
 /* LCP: hero paints immediately (slide only, no opacity gate); cascade keeps fading */
@@ -181,7 +181,7 @@ body.dark{--green:#ff6b5e;--green-d:#ff8a80}
 .hero .shade{z-index:1}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
-.hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(160,20,20,.28));
+.hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(95,18,18,.28));
  -webkit-mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
  mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
  animation:labFloat 5.5s ease-in-out infinite}

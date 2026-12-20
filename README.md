@@ -20,3 +20,12 @@ for minify). Output: one static HTML per page with own title/meta/canonical,
 shared hashed CSS/JS in `site/assets/` (immutable cache), images as WebP
 files, SPA router fetching page HTML on in-app navigation.
 Edit content in the legacy source, rebuild, commit both.
+
+## Colour palette — Maroon (খয়েরী, owner approved 2026-12-21)
+Reference only, not shown on the live site. 90% neutral, maroon accent ~10%.
+- Background cream `#fff7ea`, surface `#ffffff`, ink `#111111`/text `#1a1a1a`, muted `#5b5550`
+- Maroon primary `#7f1d1d`, deep `#5f1212`, light accent `#991b1b`, tint `#f7ecec` (desaturated, never pink)
+- Dark-mode maroon `#d98c7a`/`#c98a7d`; icons full black, static; hero clean fade, no noise
+- Do not use bright reds (`#d92323`/`#ff5252`/`#ff8a80`) or pink/salmon wash. External brand colours stay.
+- Contrast AA: maroon on cream 9.42:1, white on maroon 10.02:1.
+- Full reference: `~/workspace/design-system/udcemon-palette.md`
