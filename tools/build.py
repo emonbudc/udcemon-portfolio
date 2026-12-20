@@ -242,7 +242,7 @@ def page_html(fname, title, cls, shell_idx, desc, main):
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
         title = title.replace("— Md Abdullah Al Emon", "(Resource) — Md Abdullah Al Emon")
     is_home = fname == "index.html"
-    canon = "https://udcemon.me/" if is_home else f"https://udcemon.me/{fname}"
+    canon = "https://udcemon.me/" if is_home else f"https://udcemon.me/{fname[:-5]}"  # Pages 308s .html -> clean
     shell = SHELLS[shell_idx]
     body = fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=is_home) + fix_imgs(shell[1]))
     preload = ('<link rel="preload" as="image" href="/assets/img/hero-1600.webp" '
@@ -282,7 +282,7 @@ for fname, p in PAGES.items():
 print(f"wrote {len(PAGES)} pages, total {total} bytes, index {os.path.getsize(os.path.join(SITE,'index.html'))}")
 
 # sitemap with real URLs
-urls = ["https://udcemon.me/"] + [f"https://udcemon.me/{f}" for f in sorted(PAGES) if f != "index.html"]
+urls = ["https://udcemon.me/"] + [f"https://udcemon.me/{f[:-5]}" for f in sorted(PAGES) if f != "index.html"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
      "\n".join(f"<url><loc>{u}</loc></url>" for u in urls) + "\n</urlset>\n"
 open(os.path.join(SITE, "sitemap.xml"), "w").write(sm)
