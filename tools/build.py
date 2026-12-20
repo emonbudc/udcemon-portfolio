@@ -62,12 +62,26 @@ variants = {}  # data-uri -> dict(src, srcset, w, h, kind)
 for uri in uniq:
     raw = base64.b64decode(uri.split(",", 1)[1])
     im = Image.open(io.BytesIO(raw)); w, h = im.size
-    if w == h:  # avatar 150x150
-        kind, specs = "avatar", [(150, "avatar")]
+    _dp_h = h8(open(os.path.join(ROOT, "src", "dp.webp"), "rb").read())[:6]
+    if w == h:  # avatar (hashed name: /assets/* is immutable-cached)
+        kind, specs = "avatar", [(300, f"avatar-{_dp_h}")]
     elif w > h:  # hero banner
         kind, specs = "hero", [(800, "hero-800"), (1600, "hero-1600")]
     else:  # portrait
-        kind, specs = "portrait", [(320, "portrait-320"), (640, "portrait-640")]
+        kind, specs = "portrait", [(320, f"portrait-320-{_dp_h}"), (640, f"portrait-640-{_dp_h}")]
+    if kind in ("avatar", "portrait"):
+        # Owner DP override (2026-12-21): src/dp.webp replaces embedded photo.
+        # Face sits upper-middle; crop tight for avatar, 4:5 for portrait.
+        dp = Image.open(os.path.join(ROOT, "src", "dp.webp")).convert("RGB")
+        dw, dh = dp.size
+        if kind == "avatar":
+            side = round(dw * 0.80)
+            x0 = (dw - side) // 2; y0 = 0
+            im = dp.crop((x0, y0, x0 + side, y0 + side))
+        else:
+            cw = round(dh * 4 / 5); x0 = (dw - cw) // 2
+            im = dp.crop((x0, 0, x0 + cw, dh))
+        w, h = im.size
     srcs = []
     for tw, name in specs:
         th = round(h * tw / w)
