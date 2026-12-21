@@ -68,7 +68,7 @@ for uri in uniq:
 for uri in uniq:
     raw = base64.b64decode(uri.split(",", 1)[1])
     im = Image.open(io.BytesIO(raw)); w, h = im.size
-    _dp_h = h8(open(os.path.join(ROOT, "src", "dp.webp"), "rb").read() + b"crop3")[:6]
+    _dp_h = h8(open(os.path.join(ROOT, "src", "dp.webp"), "rb").read() + b"hoodie-dp1")[:6]
     if w == h:  # avatar (hashed name: /assets/* is immutable-cached)
         kind, specs = "avatar", [(300, f"avatar-{_dp_h}")]
     elif w > h:  # hero banner (about/tools banner keeps red-circle image)
@@ -77,13 +77,13 @@ for uri in uniq:
         _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey1")[:6]
         kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (510, f"portrait-510-{_card_h}")]
     if kind == "avatar":
-        # Owner DP override (2026-12-21): src/dp.webp replaces embedded photo.
-        # Crop3: owner asked a bit more zoom-out than crop2 (67% -> 76% width),
-        # keeping eyes ~upper third and little black above head (not sunk).
+        # Owner DP override (2026-12-21): hero hoodie portrait as DP.
+        # src/dp.webp is already a face-centred square crop on cream with
+        # brightness -5% (matching hero), so use it as-is (no double crop).
         dp = Image.open(os.path.join(ROOT, "src", "dp.webp")).convert("RGB")
         dw, dh = dp.size
-        side = round(dw * 0.76)
-        x0 = (dw - side) // 2; y0 = round(dh * 0.077)
+        side = min(dw, dh)
+        x0 = (dw - side) // 2; y0 = (dh - side) // 2
         im = dp.crop((x0, y0, x0 + side, y0 + side))
         w, h = im.size
     elif kind == "portrait":
