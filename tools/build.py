@@ -74,7 +74,7 @@ for uri in uniq:
     elif w > h:  # hero banner (about/tools banner keeps red-circle image)
         kind, specs = "hero", [(800, "hero-800"), (1600, "hero-1600")]
     else:  # portrait card: owner jersey portrait from 2026-12-21
-        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey2-tight")[:6]
+        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey3-tight-bright")[:6]
         kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (510, f"portrait-510-{_card_h}")]
     if kind == "avatar":
         # Owner DP override (2026-12-21): hero hoodie portrait as DP.
@@ -101,7 +101,8 @@ for uri in uniq:
         y0 = 95
         im = card.crop((x0, y0, x0 + tw, y0 + th))
         im = ImageEnhance.Color(im).enhance(1.05)
-        im = ImageEnhance.Brightness(im).enhance(1.03)
+        # Brightness +3% more on owner order 2026-12-21 (1.03 -> 1.06).
+        im = ImageEnhance.Brightness(im).enhance(1.06)
         w, h = im.size
     srcs = []
     for tw, name in specs:
