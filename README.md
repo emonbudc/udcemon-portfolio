@@ -21,6 +21,14 @@ shared hashed CSS/JS in `site/assets/` (immutable cache), images as WebP
 files, SPA router fetching page HTML on in-app navigation.
 Edit content in the legacy source, rebuild, commit both.
 
+## LinkedIn + contact email (2026-12-21)
+Portfolio contact email is `emonbaluahat@gmail.com` (constant
+`CONTACT_EMAIL` in `tools/build.py`; Repdoc support mail unchanged).
+LinkedIn profile: https://www.linkedin.com/in/emon-repdoc (constant
+`LINKEDIN_URL` in `tools/build.py`). Placements: sidebar/footer
+socials, About socials, Contact card, Links card, homepage connect
+row, footer GET IN TOUCH, plus schema `sameAs` and `llms.txt`.
+
 ## Colour palette — Maroon (খয়েরী, owner approved 2026-12-21)
 Reference only, not shown on the live site. 90% neutral, maroon accent ~10%.
 - Background cream `#fff7ea`, surface `#ffffff`, ink `#111111`/text `#1a1a1a`, muted `#5b5550`

@@ -18,6 +18,19 @@ ASSETS = os.path.join(SITE, "assets")
 IMGDIR = os.path.join(ASSETS, "img")
 os.makedirs(IMGDIR, exist_ok=True)
 
+# ---------- owner identity links (2026-12-21) ----------
+# Portfolio contact email (owner confirmed 2026-12-21). Replaces the old
+# support@repdoc.xyz everywhere on THIS site only; Repdoc support mail
+# on repdoc.xyz itself is untouched.
+CONTACT_EMAIL = "emonbaluahat@gmail.com"
+# Final LinkedIn profile URL (owner confirmed 2026-12-21). Every
+# LinkedIn placement (sidebar/footer socials, About socials, Contact
+# card, Links card, homepage connect row, footer GET IN TOUCH) plus
+# schema sameAs and llms.txt follows from this single constant.
+LINKEDIN_URL = "https://www.linkedin.com/in/emon-repdoc"
+LINKEDIN_READY = True
+LINKEDIN_DISPLAY = LINKEDIN_URL.replace("https://www.", "").replace("https://", "")
+
 s = open(SRC, encoding="utf-8").read()
 
 def h8(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()[:8]
@@ -201,6 +214,8 @@ img{height:auto}
 #rotator{min-height:1.35em}
 .grad-text,.hero h1 .grad{background-image:linear-gradient(92deg,#991b1b,#7f1d1d)}
 .sqbtn,.soc,.lang button{min-width:24px;min-height:24px}
+/* LinkedIn added to socials 2026-12-21: 5 icons must wrap, never overflow */
+.socials{flex-wrap:wrap}
 body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .chip{min-height:24px}
 .field input:focus,.field select:focus,.field textarea:focus,.chat-input input:focus{outline:2px solid var(--green);outline-offset:1px}
@@ -385,6 +400,13 @@ css_all = css_all.replace(".fbcard .btn{margin-left:auto;background:#1877f2", ".
 # a11y label-content-name-mismatch: accessible name must contain visible text EN / বাং
 init_js = init_js.replace("b.dataset.lang==='bn'?'বাংলা':'English'",
                           "b.dataset.lang==='bn'?'বাং বাংলা':'EN English'")
+# portfolio contact email + LinkedIn in homepage connect row (2026-12-21)
+init_js = init_js.replace("support@repdoc.xyz", CONTACT_EMAIL)
+lang_js = lang_js.replace("support@repdoc.xyz", CONTACT_EMAIL)
+init_js = init_js.replace(
+    '["mail","#ea4335","mailto:' + CONTACT_EMAIL + '","Email"]',
+    '["in","#0a66c2","' + LINKEDIN_URL + '","LinkedIn"],'
+    '["mail","#ea4335","mailto:' + CONTACT_EMAIL + '","Email"]', 1)
 
 router_js = r"""
 (function(){
@@ -575,6 +597,67 @@ LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@gra
       '"name":"Md Abdullah Al Emon \u2014 Web & Android Developer, Bogura",'
       '"mainEntity":{"@id":"https://udcemon.me/#person"},"isPartOf":{"@id":"https://udcemon.me/#website"}}'
       ']}</script>')
+# LinkedIn joins schema sameAs only once LINKEDIN_URL is the real profile
+# (never publish the placeholder URL in structured data).
+if LINKEDIN_READY:
+    LD = LD.replace('"https://www.instagram.com/repdocbdofficial"]}',
+                    '"https://www.instagram.com/repdocbdofficial","'
+                    + LINKEDIN_URL + '"]}', 1)
+
+def apply_social(body, fname):
+    """Portfolio email + LinkedIn placements (owner 2026-12-21).
+
+    Every placement derives from CONTACT_EMAIL / LINKEDIN_URL at the top
+    of this file, so the final LinkedIn URL is a one-line swap + rebuild.
+    """
+    body = body.replace("support@repdoc.xyz", CONTACT_EMAIL)
+    soc = (f'<a class="soc" href="{LINKEDIN_URL}" aria-label="LinkedIn" rel="me">'
+           '<svg class="icn" aria-hidden="true" focusable="false">'
+           '<use href="#i-in"/></svg></a>')
+    # sidebar + footer socials: GitHub, Facebook, [LinkedIn], Repdoc, Email
+    body = re.sub(
+        r'(<a class="soc" href="https://www\.facebook\.com/emon\.baluahaat"'
+        r' aria-label="Facebook">.*?</a>)'
+        r'(\s*<a class="soc" href="https://repdoc\.xyz")',
+        lambda m: m.group(1) + soc + m.group(2), body)
+    # About page socials row (aria-label="link"): after personal Facebook
+    body = re.sub(
+        r'(<a class="soc" href="https://www\.facebook\.com/emon\.baluahaat"'
+        r' aria-label="link">.*?</a>)'
+        r'(<a class="soc" href="https://www\.facebook\.com/Repdocbdofficial")',
+        lambda m: m.group(1) + soc + m.group(2), body)
+    # footer GET IN TOUCH: text link after the Facebook line
+    li = ('<li><svg class="icn" aria-hidden="true" focusable="false">'
+          f'<use href="#i-in"/></svg><a href="{LINKEDIN_URL}" rel="me">'
+          f'{LINKEDIN_DISPLAY}</a></li>')
+    body = re.sub(
+        r'(<li><svg class="icn"[^>]*><use href="#i-msg"/></svg>'
+        r'<a href="https://www\.facebook\.com/emon\.baluahaat">'
+        r'facebook\.com/emon\.baluahaat</a></li>)',
+        lambda m: m.group(1) + li, body)
+    if fname == "contact.html":
+        card = (f'<a href="{LINKEDIN_URL}" rel="me"><div class="ic-tile">'
+                '<svg class="icn" aria-hidden="true" focusable="false">'
+                '<use href="#i-in"/></svg></div><div><b>LinkedIn</b>'
+                f'<span>{LINKEDIN_DISPLAY}</span></div></a>')
+        body = re.sub(
+            r'(<a href="https://github\.com/emonbudc"><div class="ic-tile">'
+            r'.*?<b>GitHub</b><span>github\.com/emonbudc</span></div></a>)'
+            r'(<a href="https://repdoc\.xyz">)',
+            lambda m: m.group(1) + card + m.group(2), body, count=1)
+    if fname == "links.html":
+        row = (f'<a class="card linkrow" href="{LINKEDIN_URL}" rel="me">'
+               '<div class="ic-tile"><svg class="icn" aria-hidden="true" '
+               'focusable="false"><use href="#i-in"/></svg></div>'
+               f'<div><b>LinkedIn</b><span>{LINKEDIN_DISPLAY}</span></div>'
+               '<span class="go"><svg class="icn" aria-hidden="true" '
+               'focusable="false"><use href="#i-ext"/></svg></span></a>')
+        body = re.sub(
+            r'(<a class="card linkrow" href="https://github\.com/emonbudc">'
+            r'.*?</span></a>)'
+            r'(<a class="card linkrow" href="https://github\.com/emonbudc/VidGrab">)',
+            lambda m: m.group(1) + row + m.group(2), body, count=1)
+    return body
 
 def fix_a11y(fragment):
     """Give placeholder-only fields an accessible name."""
@@ -654,7 +737,7 @@ def seo_desc(fname, title, desc):
     return f"{topic} — Md Abdullah Al Emon (Emon), web & Android developer and Repdoc founder from Bogura, Bangladesh."
 
 def page_html(fname, title, cls, shell_idx, desc, main):
-    desc = seo_desc(fname, title, desc)
+    desc = seo_desc(fname, title, desc).replace("support@repdoc.xyz", CONTACT_EMAIL)
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
         title = title.replace("— Md Abdullah Al Emon", "(Resource) — Md Abdullah Al Emon")
     is_home = fname == "index.html"
@@ -675,6 +758,7 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                  'because that is the reality for most union parishad offices and computer shops in Bangladesh.</p>')
         main = main.replace('<p><a class="storylink"', extra + '<p><a class="storylink"', 1)
     body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=True) + fix_imgs(shell[1])))
+    body = apply_social(body, fname)
     # EN pages with only a Bengali name or two (e.g. মনের গল্পঘর on projects)
     # must not download the 135KB Anek Bangla subset; system font for those
     # runs. Genuinely Bengali pages (resources/blog) keep Anek.
@@ -832,4 +916,17 @@ open(os.path.join(SITE, "robots.txt"), "w").write(
 # NOTE: no Agentmap line in robots.txt — Lighthouse SEO robots-txt audit
 # flags it as an unknown directive; ARD discovery is via <link rel="ard">
 # in every head + Link header in _headers instead.
+# llms.txt identity lines follow the same constants (2026-12-21): email
+# always; LinkedIn line only once LINKEDIN_URL is the real profile.
+_llms_path = os.path.join(SITE, "llms.txt")
+if os.path.exists(_llms_path):
+    _llms = open(_llms_path, encoding="utf-8").read()
+    _llms = _llms.replace("support@repdoc.xyz", CONTACT_EMAIL)
+    _llms = re.sub(r"(?m)^- LinkedIn:.*\n", "", _llms)
+    if LINKEDIN_READY:
+        _llms = _llms.replace(
+            "- Facebook: https://www.facebook.com/emon.baluahaat\n",
+            "- Facebook: https://www.facebook.com/emon.baluahaat\n"
+            f"- LinkedIn: {LINKEDIN_URL}\n", 1)
+    open(_llms_path, "w", encoding="utf-8").write(_llms)
 print("done")
