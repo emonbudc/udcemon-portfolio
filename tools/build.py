@@ -623,12 +623,17 @@ def seo_desc(fname, title, desc):
     """Make meta description unique and substantive (SEO/GEO entity clarity)."""
     topic = re.sub(r'\s*[—|\-]\s*Md Abdullah Al Emon.*$', '', title).strip()
     if len(desc) >= 70:
+        # keep unique: prefix topic when description is generic/shared
+        if topic and topic.lower() not in desc.lower() and len(topic) + len(desc) < 165:
+            return f"{topic} — {desc}"
         return desc
     if fname.startswith("blog-"):
-        return (f"{topic} — বাংলা গাইড। Md Abdullah Al Emon (ইমন), Repdoc-এর প্রতিষ্ঠাতা, "
-                f"বগুড়া থেকে ইউনিয়ন পরিষদ ও UDC অপারেটরদের জন্য সহজ বাংলায় ধাপে ধাপে নির্দেশনা।")
+        return f"{topic} — বাংলা গাইড, Md Abdullah Al Emon (ইমন), Repdoc প্রতিষ্ঠাতা, বগুড়া।"
     if desc:
-        return f"{desc.rstrip('.')} — by Md Abdullah Al Emon (Emon), Repdoc founder, Bogura, Bangladesh."
+        base = desc.rstrip('.')
+        if topic and topic.lower() not in base.lower():
+            base = f"{topic} — {base[0].lower() + base[1:]}"
+        return f"{base} — by Md Abdullah Al Emon (Emon), Repdoc founder, Bogura."
     return f"{topic} — Md Abdullah Al Emon (Emon), web & Android developer and Repdoc founder from Bogura, Bangladesh."
 
 def page_html(fname, title, cls, shell_idx, desc, main):
