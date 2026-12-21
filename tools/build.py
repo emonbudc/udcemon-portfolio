@@ -74,7 +74,7 @@ for uri in uniq:
     elif w > h:  # hero banner (about/tools banner keeps red-circle image)
         kind, specs = "hero", [(800, "hero-800"), (1600, "hero-1600")]
     else:  # portrait card: owner jersey portrait from 2026-12-21
-        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey1")[:6]
+        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey2-tight")[:6]
         kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (510, f"portrait-510-{_card_h}")]
     if kind == "avatar":
         # Owner DP override (2026-12-21): hero hoodie portrait as DP.
@@ -93,9 +93,13 @@ for uri in uniq:
         from PIL import ImageEnhance
         card = Image.open(os.path.join(ROOT, "src", "about-card.webp")).convert("RGB")
         cw, ch = card.size
-        th = round(cw * 686 / 510)
-        y0 = max(0, min(ch - th, 30))
-        im = card.crop((0, y0, cw, y0 + th))
+        # Tighter crop (owner 2026-12-21): head+shoulders larger, less
+        # empty black above head. 720px wide window of 905px source.
+        tw = 720
+        th = round(tw * 686 / 510)
+        x0 = (cw - tw) // 2
+        y0 = 95
+        im = card.crop((x0, y0, x0 + tw, y0 + th))
         im = ImageEnhance.Color(im).enhance(1.05)
         im = ImageEnhance.Brightness(im).enhance(1.03)
         w, h = im.size
