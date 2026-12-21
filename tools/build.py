@@ -186,12 +186,16 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
 .hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(95,18,18,.28));
- -webkit-mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
- mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.92) 68%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.42) 88%,rgba(0,0,0,.14) 96%,transparent 100%);
+ /* white fade lowered + narrowed (owner 2026-12-21): solid to 84%,
+    fade only in the bottom ~16% so arms/hands stay visible */
+ -webkit-mask-image:linear-gradient(to bottom,#000 84%,rgba(0,0,0,.88) 90%,rgba(0,0,0,.5) 96%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 84%,rgba(0,0,0,.88) 90%,rgba(0,0,0,.5) 96%,transparent 100%);
  animation:labFloat 5.5s ease-in-out infinite}
-/* Clean lower-body fade only — no particle/noise layer (owner 2026-12-21) */
-.hero .lab-dust{position:absolute;left:-18%;right:-18%;bottom:-2%;height:30%;pointer-events:none;
- background:linear-gradient(to top,rgba(255,247,234,.88) 0%,rgba(255,247,234,.55) 34%,rgba(255,247,234,.18) 68%,transparent 100%)}
+/* Clean lower-body fade only — no particle/noise layer (owner 2026-12-21).
+   Height 30% -> 13% and weaker stops: white shadow sits at the very
+   bottom, spread reduced, person no longer hidden behind it. */
+.hero .lab-dust{position:absolute;left:-18%;right:-18%;bottom:-2%;height:13%;pointer-events:none;
+ background:linear-gradient(to top,rgba(255,247,234,.8) 0%,rgba(255,247,234,.32) 45%,transparent 100%)}
 @keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media(max-width:720px){.hero .lab-person-wrap{right:-13%;height:74%;opacity:.94}}
 @media(prefers-reduced-motion:reduce){.hero .lab-person{animation:none}}
@@ -216,8 +220,11 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .topbar{padding:10px 16px}
 @media(min-width:721px){
  .hero .in{max-width:min(560px,57%)}
- .hero h1{font-size:clamp(25px,2.35vw,34px);min-height:3.24em}
- html[lang="bn"] .hero h1{min-height:3.75em}
+ /* name line back to original big size; ONLY the role line smaller
+    (owner 2026-12-21). Reserved height covers name 2 lines + role. */
+ .hero h1{font-size:clamp(26px,2.55vw,38px);min-height:3.85em}
+ .hero h1 span[data-en^="Web"]{font-size:.72em}
+ html[lang="bn"] .hero h1{min-height:4.3em}
  .hero img.bg{object-position:82% center}
  .hero .lab-fg{object-position:85% center;opacity:.92;
   -webkit-mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%);
@@ -237,11 +244,11 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 }
 /* narrow single-column + sidebar-cramped widths wrap to 4 heading lines */
 @media(min-width:721px) and (max-width:900px){
- .hero h1{min-height:4.32em}html[lang="bn"] .hero h1{min-height:5em}
+ .hero h1{min-height:4.9em}html[lang="bn"] .hero h1{min-height:5.5em}
  .hero .build{min-height:2.9em}
 }
 @media(min-width:1025px) and (max-width:1239px){
- .hero h1{min-height:4.32em}html[lang="bn"] .hero h1{min-height:5em}
+ .hero h1{min-height:4.9em}html[lang="bn"] .hero h1{min-height:5.5em}
 }
 @media(max-width:1024px){
  .mhead{padding:7px 14px}
@@ -254,9 +261,10 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 @media(max-width:720px){
  .hero{min-height:368px}
  .hero .in{padding:26px 20px 28px}
- .hero h1{font-size:24px;min-height:5.4em}
+ .hero h1{font-size:27px;min-height:5.9em}
+ .hero h1 span[data-en^="Web"]{font-size:.74em}
  .hero .lab-person-wrap{right:-10%;height:88%}
- html[lang="bn"] .hero h1{min-height:6.25em}
+ html[lang="bn"] .hero h1{min-height:6.7em}
  .hero .build{font-size:15.5px;line-height:1.5;min-height:3em}
  .hero .cta{margin-top:16px}
  .hero .lab-fg{opacity:.5;
