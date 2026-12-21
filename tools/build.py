@@ -141,6 +141,9 @@ for _f in os.listdir(IMGDIR):
 # og-image + favicon also live in src/ so a clean rebuild keeps the maroon versions
 for _f in ("og-image.jpg", "favicon.svg"):
     shutil.copy(os.path.join(ROOT, "src", _f), os.path.join(ASSETS, _f))
+# real project logos (owner 2026-12-21): Repdoc/VidGrab/BDRIS-PDF-extension
+for _f in ("logo-repdoc.webp", "logo-vidgrab.webp", "logo-bdris-pdf.webp"):
+    shutil.copy(os.path.join(ROOT, "src", _f), os.path.join(IMGDIR, _f))
 
 def fix_imgs(fragment, eager_hero=False):
     """Replace data-uri imgs with files; add dimensions/lazy/alt."""
@@ -509,6 +512,20 @@ def _maroon(text):
     return (text.replace("rgba(217,35,35,", "rgba(127,29,29,")
                 .replace("rgba(255,138,128,", "rgba(168,87,81,"))
 css_all = _maroon(css_all)
+# Featured Projects: real logos where they exist (BDRIS Tools/PocketServer/
+# Design Skill have no own logo -> keep icon, never invent one)
+init_js = init_js.replace(
+    "const HOME_PROJ=",
+    "const PROJ_LOGO={Repdoc:'/assets/img/logo-repdoc.webp',"
+    "VidGrab:'/assets/img/logo-vidgrab.webp',"
+    "'BDRIS PDF Download':'/assets/img/logo-bdris-pdf.webp'};"
+    "const HOME_PROJ=", 1)
+init_js = init_js.replace(
+    '<div class="pic">${I(p[0])}</div><h3>',
+    '<div class="pic">${PROJ_LOGO[p[1]]?'
+    + "'<img src=\"'" + '+PROJ_LOGO[p[1]]+'
+    + "'\" alt=\"'" + '+p[1]+' + "' logo\" height=\"44\" loading=\"lazy\" decoding=\"async\">'"
+    + ':I(p[0])}</div><h3>', 1)
 init_js = _maroon(init_js)
 lang_js = _maroon(lang_js)
 
@@ -704,6 +721,15 @@ def page_html(fname, title, cls, shell_idx, desc, main):
         body = body.replace('<a class="btn btn-ghost" href="projects.html"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-msg"/></svg>',
                             '<a class="btn btn-ghost" href="/projects"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-brief"/></svg>', 1)
     # micro-decoration trim (2026-12-21): no waving emoji in the greeting
+    # project cards (static /projects): same real logos as Featured
+    for _t, _l in (("Repdoc", "logo-repdoc.webp"), ("VidGrab", "logo-vidgrab.webp"),
+                   ("BDRIS PDF Download", "logo-bdris-pdf.webp")):
+        body = re.sub(
+            r'<div class="pic"><svg[^>]*>.*?</svg></div>(<h2 class="hh3"><a href="/project-[a-z-]+">'
+            + re.escape(_t) + r'</a>)',
+            r'<div class="pic"><img src="/assets/img/' + _l + r'" alt="' + _t
+            + r' logo" height="44" loading="lazy" decoding="async"></div>\1',
+            body, count=1)
     body = body.replace("Assalamu Alaikum 👋", "Assalamu Alaikum")
     body = body.replace("<main>", '<main id="main-content" tabindex="-1">', 1)
     body = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: 'href="/' + (m.group(1) or "") + '"', body)
