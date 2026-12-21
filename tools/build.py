@@ -195,6 +195,83 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 @keyframes labFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media(max-width:720px){.hero .lab-person-wrap{right:-13%;height:74%;opacity:.94}}
 @media(prefers-reduced-motion:reduce){.hero .lab-person{animation:none}}
+/* ===== Hero professional fix 2026-12-21 (layout/CSS only) =====
+   Text column capped at 60% + smaller clamp + cream shade + fg icon mask
+   (icons fully masked under the text zone) so no icon/laptop can sit under
+   the heading at 980/1024/1366. Heading/subline heights are reserved for
+   the final wrapped line count per breakpoint, so typing/rotator cause
+   zero layout shift. Compact header/hero so the CTA is on the first
+   screen even at 543px viewport height, clear of the bottom nav. */
+.hero{height:auto}
+.hero .in{padding:28px 30px 32px}
+.hero .badge{padding:5px 12px;font-size:12px}
+.hero h1{line-height:1.08;margin:12px 0 10px}
+.hero .build{font-size:17px;line-height:1.45;min-height:1.45em;margin:0}
+.hero .cta{margin-top:18px}
+.hero .cta .btn{height:44px;padding:0 20px}
+.hero .cta .btn-green{background:#7f1d1d;color:#fff7ea;box-shadow:0 8px 16px -6px rgba(127,29,29,.45)}
+.hero .cta .btn-green:hover{background:#5f1212}
+.hero .cta .btn-ghost{background:rgba(255,247,234,.94);color:#7f1d1d;border-color:rgba(127,29,29,.45)}
+.hero .cta .btn-ghost:hover{background:#7f1d1d;color:#fff7ea;border-color:#7f1d1d}
+.topbar{padding:10px 16px}
+@media(min-width:721px){
+ .hero .in{max-width:min(620px,60%)}
+ .hero h1{font-size:clamp(26px,2.55vw,38px);min-height:3.24em}
+ html[lang="bn"] .hero h1{min-height:3.75em}
+ .hero img.bg{object-position:82% center}
+ .hero .lab-fg{object-position:85% center;opacity:.92;
+  -webkit-mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%);
+  mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%)}
+ .hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.97),rgba(255,247,234,.92) 38%,rgba(255,247,234,.62) 54%,rgba(255,247,234,.18) 66%,transparent 76%)}
+ .hero .lab-person-wrap{right:4%;height:94%}
+ /* desktop bottom nav: lighter/smaller, less app-like (mobile unchanged) */
+ .bottomnav{width:min(400px,calc(100vw - 24px));padding:5px;border-radius:16px;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);
+  box-shadow:0 10px 24px -10px rgba(95,18,18,.22)}
+ .bottomnav a,.bottomnav button{padding:5px 4px 4px;font-size:10.5px;min-height:44px;border-radius:11px}
+ .bottomnav svg{width:19px;height:19px}
+}
+/* narrow single-column + sidebar-cramped widths wrap to 4 heading lines */
+@media(min-width:721px) and (max-width:900px){
+ .hero h1{min-height:4.32em}html[lang="bn"] .hero h1{min-height:5em}
+ .hero .build{min-height:2.9em}
+}
+@media(min-width:1025px) and (max-width:1239px){
+ .hero h1{min-height:4.32em}html[lang="bn"] .hero h1{min-height:5em}
+}
+@media(max-width:1024px){
+ .mhead{padding:7px 14px}
+ .mhead .prof{padding:3px 14px 3px 3px}
+ .mhead .prof .ava,.mhead .prof img{width:36px;height:36px}
+ .topbar{padding:10px 2px 0}
+ .topbar p{font-size:11.5px}
+ .hero .in{padding:24px 30px 30px}
+}
+@media(max-width:720px){
+ .hero{min-height:320px}
+ .hero .in{padding:22px 20px 28px}
+ .hero h1{font-size:27px;min-height:5.4em}
+ html[lang="bn"] .hero h1{min-height:6.25em}
+ .hero .build{font-size:15.5px;line-height:1.5;min-height:3em}
+ .hero .cta{margin-top:16px}
+ .hero .lab-fg{opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent 42%,#000 86%);
+  mask-image:linear-gradient(90deg,transparent 42%,#000 86%)}
+ .hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.96),rgba(255,247,234,.82) 52%,rgba(255,247,234,.35) 82%,transparent)}
+}
+/* short screens (e.g. 543px tall): CTA stays on first screen, above nav */
+@media(max-height:620px) and (min-width:721px){
+ .topbar{padding:8px 2px 0}
+ .topbar p{display:none}
+ .hero .in{padding-top:20px;padding-bottom:26px}
+ .hero h1{margin:10px 0 8px}
+ .hero .cta{margin-top:14px}
+}
+@media(max-height:620px) and (min-width:1025px){
+ .wrap{padding-top:12px}
+ .topbar{padding:8px 16px}
+}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -484,6 +561,13 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                   f'sizes="(max-width:720px) 100vw, 1100px" width="1280" height="549" '
                   f'alt="" aria-hidden="true" decoding="async">')
         body = body.replace('<div class="shade"></div>', '<div class="shade"></div>' + _layer, 1)
+        # CTA icons (2026-12-21): Contact = mail, View My Work = briefcase
+        body = body.replace('<a class="btn btn-green" href="contact.html"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>',
+                            '<a class="btn btn-green" href="/contact"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>', 1)
+        body = body.replace('<a class="btn btn-ghost" href="projects.html"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-msg"/></svg>',
+                            '<a class="btn btn-ghost" href="/projects"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-brief"/></svg>', 1)
+    # micro-decoration trim (2026-12-21): no waving emoji in the greeting
+    body = body.replace("Assalamu Alaikum 👋", "Assalamu Alaikum")
     body = body.replace("<main>", '<main id="main-content" tabindex="-1">', 1)
     body = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: 'href="/' + (m.group(1) or "") + '"', body)
     body = re.sub(r'href="([a-z0-9-]+)\.html(#[^"]*)?"',
