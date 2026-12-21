@@ -1,1 +1,26 @@
-{"specVersion": "0.91", "entries": []}
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:udcemon.me:docs:llms-txt",
+      "displayName": "Md Abdullah Al Emon \u2014 Site Overview (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://udcemon.me/llms.txt",
+      "representativeQueries": [
+        "Who is Md Abdullah Al Emon and what does he build?",
+        "What tools has he made for union parishad and UDC operators?",
+        "How can I contact Md Abdullah Al Emon for a project?"
+      ]
+    },
+    {
+      "identifier": "urn:air:udcemon.me:docs:sitemap",
+      "displayName": "Md Abdullah Al Emon \u2014 Sitemap",
+      "type": "application/xml",
+      "url": "https://udcemon.me/sitemap.xml",
+      "representativeQueries": [
+        "What pages does udcemon.me have?",
+        "Where are his projects and resources listed?"
+      ]
+    }
+  ]
+}

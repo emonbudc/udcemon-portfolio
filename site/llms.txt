@@ -1,30 +1,37 @@
-# মোঃ আব্দুল্লাহ আল ইমন (Md Abdullah Al Emon)
+# Md Abdullah Al Emon (মোঃ আব্দুল্লাহ আল ইমন) — Emon / ইমন
 
-> ওয়েব ও Android ডেভেলপার, বগুড়া, বাংলাদেশ। বগুড়া থেকে ওয়েব-ভিত্তিক টুলস তৈরি করেন কম্পিউটার দোকান, UDC উদ্যোক্তা ও ইউনিয়ন পরিষদের কর্মীদের দৈনন্দিন কাজ সহজ করতে। মূল কাজ Repdoc ও BDRIS Tools; পাশাপাশি Android অ্যাপ VidGrab এবং ব্রাউজার এক্সটেনশনও তৈরি করেন।
+> Md Abdullah Al Emon, also known as Emon (ইমন) or UDC Emon, is a web and Android developer from Baluahat, Sonatola, Bogura, Bangladesh. He is the founder of Repdoc (repdoc.xyz) and BDRIS Tools (tools.repdoc.xyz), and works as office staff at Balua Union Parishad. This is the official portfolio of the Bogura-based Repdoc founder — not other people who share the name Md Abdullah Al Emon.
 
-## পরিচিতি
+## Identity / পরিচয়
 
-- নাম: মোঃ আব্দুল্লাহ আল ইমন (Md Abdullah Al Emon), পরিচিত নাম: ইমন, UDC Emon
-- পেশা: ওয়েব ও Android ডেভেলপার
-- অবস্থান: বগুড়া, বাংলাদেশ
-- ওয়েবসাইট: https://udcemon.me/
+- Full name: Md Abdullah Al Emon (মোঃ আব্দুল্লাহ আল ইমন); also spelled Md Abdullah Al Imon
+- Known as: Emon, ইমন, UDC Emon
+- Location: Baluahat, Sonatola, Bogura, Bangladesh (বালুয়াহাট, সোনাতলা, বগুড়া)
+- Workplace: Balua Union Parishad
+- Founder of: Repdoc (https://repdoc.xyz), BDRIS Tools (https://tools.repdoc.xyz)
+- Website: https://udcemon.me/
 - GitHub: https://github.com/emonbudc
-- যোগাযোগ: support@repdoc.xyz, https://udcemon.me/contact
+- Facebook: https://www.facebook.com/emon.baluahaat
+- Repdoc Facebook Page: https://www.facebook.com/Repdocbdofficial
+- Contact: support@repdoc.xyz, WhatsApp 01336710020, https://udcemon.me/contact
 
-## প্রজেক্ট
+## What he builds / যা তৈরি করেন
 
-- [VidGrab](https://udcemon.me/projects): Android ভিডিও ডাউনলোডার ব্রাউজার অ্যাপ (Kotlin, ইন-অ্যাপ ব্রাউজার, এক্সটেনশন সাপোর্ট)।
-- [Repdoc](https://repdoc.xyz): বাংলা ডকুমেন্ট টেমপ্লেট ও অপারেটর টুলসের ওয়েবসাইট কম্পিউটার দোকান, UDC উদ্যোক্তা ও ইউনিয়ন পরিষদের কর্মীদের জন্য।
-- [BDRIS Tools](https://tools.repdoc.xyz): জন্ম নিবন্ধন সংক্রান্ত কাজের ওয়েব টুলস।
-- [BDRIS PDF Download Extension](https://udcemon.me/projects): BDRIS ওয়েবসাইট থেকে PDF ডাউনলোডের Chrome এক্সটেনশন।
+- Repdoc: Bangla document templates, prottoyon (certificates) and operator tools for computer-shop, UDC and union parishad operators. 97 users as of December 2026.
+- BDRIS Tools: birth registration application preparation tools for operators.
+- VidGrab: Android browser/downloader app (Kotlin).
+- BDRIS PDF Download: Chrome extension for the BDRIS website.
 
-## দক্ষতা
+## Skills
 
-PHP, Vanilla JavaScript, CSS, Kotlin, Android, Three.js, Motion, GSAP, MySQL/SQLite, Git/GitHub, Cloudflare।
+PHP, vanilla JavaScript, CSS, Kotlin, Android, Chrome extensions, AI-agent workflows, Cloudflare.
 
-## পেজ
+## Pages
 
-- [হোম](https://udcemon.me/)
-- [প্রজেক্ট](https://udcemon.me/projects)
-- [গ্যালারি](https://udcemon.me/gallery): মোঃ আব্দুল্লাহ আল ইমনের ছবির গ্যালারি।
-- [যোগাযোগ](https://udcemon.me/contact)
+- [Home](https://udcemon.me/)
+- [About](https://udcemon.me/about)
+- [Projects](https://udcemon.me/projects)
+- [Services](https://udcemon.me/services)
+- [Blog](https://udcemon.me/blog)
+- [Contact](https://udcemon.me/contact)
+- [Hire Me](https://udcemon.me/hire-me)

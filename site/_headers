@@ -1,5 +1,6 @@
 /*
   X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
   Cache-Control: public, max-age=0, must-revalidate
+  Link: </.well-known/ard.json>; rel="ard"
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

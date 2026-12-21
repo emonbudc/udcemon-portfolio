@@ -68,14 +68,14 @@ for uri in uniq:
 for uri in uniq:
     raw = base64.b64decode(uri.split(",", 1)[1])
     im = Image.open(io.BytesIO(raw)); w, h = im.size
-    _dp_h = h8(open(os.path.join(ROOT, "src", "dp.webp"), "rb").read() + b"jersey-dp-chestup1")[:6]
+    _dp_h = h8(open(os.path.join(ROOT, "src", "dp.webp"), "rb").read() + b"jersey-dp-chestup2-240")[:6]
     if w == h:  # avatar (hashed name: /assets/* is immutable-cached)
-        kind, specs = "avatar", [(300, f"avatar-{_dp_h}")]
+        kind, specs = "avatar", [(240, f"avatar-{_dp_h}")]
     elif w > h:  # hero banner (about/tools banner keeps red-circle image)
         kind, specs = "hero", [(800, "hero-800"), (1600, "hero-1600")]
     else:  # portrait card: owner jersey portrait from 2026-12-21
-        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey3-tight-bright")[:6]
-        kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (510, f"portrait-510-{_card_h}")]
+        _card_h = h8(open(os.path.join(ROOT, "src", "about-card.webp"), "rb").read() + b"card-jersey4-tight-bright-q76")[:6]
+        kind, specs = "portrait", [(320, f"portrait-320-{_card_h}"), (400, f"portrait-400-{_card_h}"), (510, f"portrait-510-{_card_h}")]
     if kind == "avatar":
         # Owner DP override (2026-12-21): about-card jersey portrait as DP,
         # chest-up square (no tight face crop), brightness matching the
@@ -108,7 +108,7 @@ for uri in uniq:
     for tw, name in specs:
         th = round(h * tw / w)
         out = os.path.join(IMGDIR, name + ".webp")
-        im.convert("RGB").resize((tw, th), Image.LANCZOS).save(out, "WEBP", quality=82, method=6)
+        im.convert("RGB").resize((tw, th), Image.LANCZOS).save(out, "WEBP", quality=76, method=6)
         srcs.append((f"/assets/img/{name}.webp", tw, th))
         print(name, tw, th, os.path.getsize(out))
     main = srcs[-1]
@@ -144,6 +144,7 @@ for _f in ("og-image.jpg", "favicon.svg"):
 
 def fix_imgs(fragment, eager_hero=False):
     """Replace data-uri imgs with files; add dimensions/lazy/alt."""
+    _eager_used = [False]
     def repl(m):
         tag = m.group(0)
         uri_m = IMG_RE.search(tag)
@@ -151,14 +152,21 @@ def fix_imgs(fragment, eager_hero=False):
         v = variants[uri_m.group(0)]
         tag = tag.replace(uri_m.group(0), v["src"])
         if v["srcset"] and "srcset=" not in tag:
-            sizes = "(max-width:720px) 100vw, 1100px" if v["kind"] == "hero" else "(max-width:720px) 60vw, 320px"
+            sizes = "(max-width:720px) 100vw, 1100px" if v["kind"] == "hero" else "(max-width:720px) 55vw, 320px"
             tag = tag.replace("<img", f'<img srcset="{v["srcset"]}" sizes="{sizes}"', 1)
         if "width=" not in tag:
             tag = tag.replace("<img", f'<img width="{v["w"]}" height="{v["h"]}"', 1)
-        if "alt=" not in tag:
+        if v["kind"] == "avatar":
+            # name sits right beside the DP everywhere -> alt would repeat it
+            # (Lighthouse image-redundant-alt / agentic a11y tree)
+            tag = re.sub(r'alt="[^"]*"', 'alt=""', tag)
+            if "alt=" not in tag:
+                tag = tag.replace("<img", '<img alt=""', 1)
+        elif "alt=" not in tag:
             tag = tag.replace("<img", '<img alt="Md Abdullah Al Emon"', 1)
         if "loading=" not in tag:
-            if v["kind"] == "hero" and eager_hero:
+            if v["kind"] == "hero" and eager_hero and not _eager_used[0]:
+                _eager_used[0] = True
                 tag = tag.replace("<img", '<img fetchpriority="high"', 1)
             elif v["kind"] != "avatar":
                 tag = tag.replace("<img", '<img loading="lazy"', 1)
@@ -170,6 +178,19 @@ def fix_imgs(fragment, eager_hero=False):
 # ---------- CSS: append a11y/CLS polish, then minify ----------
 css_extra = """
 /* PageSpeed pass 2026-12-21: contrast + CLS + targets (visual change ~none) */
+/* EN mode must not download the 135KB Anek Bangla bengali subset just for
+   the toggle label; system font renders it. BN mode still uses Anek. */
+.lang button{font-family:'DM Sans',system-ui,sans-serif}
+footer .hh5{font-size:13px;font-weight:700;margin:18px 0}
+.bn-tx{font-family:system-ui,'Noto Sans Bengali',sans-serif}
+html[lang=bn] .bn-tx{font-family:'Anek Bangla',sans-serif}
+/* CLS: stats/connect are filled by JS after load; reserve final height */
+.stats{min-height:77px}
+.connect{min-height:111px;box-sizing:border-box}
+@media(max-width:900px){.stats{min-height:84px}}
+@media(max-width:720px){.stats{min-height:165px}.connect{min-height:115px}}
+/* a11y contrast: decorative number was opacity .35 (fails large-text 3:1) */
+.why-num .n{opacity:.62}
 a[href]{-webkit-tap-highlight-color:transparent}
 img{height:auto}
 .hero img.bg{aspect-ratio:1600/686}
@@ -318,8 +339,8 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 }
 @media(max-width:720px){
  .hero .in{min-height:368px;padding:28px 20px}
- .hero h1{min-height:3.9em;margin-top:16px}
- html[lang="bn"] .hero h1{min-height:4.8em}
+ .hero h1{min-height:4.35em;margin-top:16px}
+ html[lang="bn"] .hero h1{min-height:5.2em}
  .hero .build{margin-top:14px}
  .hero .cta{margin-top:20px}
 }
@@ -513,11 +534,30 @@ router_url = write_asset("router", router_min)
 
 FONTS = ("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;"
          "9..40,600;9..40,700;9..40,800&family=Anek+Bangla:wght@400;600;700&display=swap")
-LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person",'
-      '"name":"Md Abdullah Al Emon","url":"https://udcemon.me/","jobTitle":"Web & Android Developer",'
-      '"address":{"@type":"PostalAddress","addressLocality":"Bogura","addressCountry":"BD"},'
-      '"sameAs":["https://github.com/emonbudc","https://www.facebook.com/emon.baluahaat"],'
-      '"publisher":{"@type":"Person","name":"Md Abdullah Al Emon","url":"https://udcemon.me/"}}</script>')
+LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@graph":['
+      '{"@type":"Person","@id":"https://udcemon.me/#person","name":"Md Abdullah Al Emon",'
+      '"alternateName":["Emon","Imon","Md Abdullah Al Imon","UDC Emon","\u0987\u09ae\u09a8","\u09ae\u09cb\u0983 \u0986\u09ac\u09cd\u09a6\u09c1\u09b2\u09cd\u09b2\u09be\u09b9 \u0986\u09b2 \u0987\u09ae\u09a8"],'
+      '"url":"https://udcemon.me/","image":"https://udcemon.me/assets/og-image.jpg",'
+      '"jobTitle":"Web & Android Developer",'
+      '"description":"Md Abdullah Al Emon (Emon) is a web and Android developer from Baluahat, Sonatola, Bogura, Bangladesh, and the founder of Repdoc (repdoc.xyz) and BDRIS Tools. He works at Balua Union Parishad and builds operator tools for union parishad and UDC operators.",'
+      '"disambiguatingDescription":"The Md Abdullah Al Emon of Baluahat, Sonatola, Bogura — founder of Repdoc and BDRIS Tools, Balua Union Parishad office staff, GitHub emonbudc, Facebook emon.baluahaat. Not other people with the same name.",'
+      '"identifier":"emonbudc",'
+      '"address":{"@type":"PostalAddress","addressLocality":"Baluahat, Sonatola, Bogura","addressRegion":"Bogura","addressCountry":"BD"},'
+      '"homeLocation":{"@type":"Place","name":"Baluahat, Sonatola, Bogura, Bangladesh"},'
+      '"worksFor":{"@type":"Organization","name":"Balua Union Parishad","address":{"@type":"PostalAddress","addressLocality":"Baluahat, Sonatola, Bogura","addressCountry":"BD"}},'
+      '"founderOf":[{"@type":"Organization","name":"Repdoc","url":"https://repdoc.xyz"},'
+      '{"@type":"Organization","name":"BDRIS Tools","url":"https://tools.repdoc.xyz"}],'
+      '"knowsAbout":["Web development","Android development","PHP","JavaScript","Kotlin","Chrome extensions","Union parishad operator tools","Birth registration tools","UDC services"],'
+      '"knowsLanguage":["bn","en"],'
+      '"sameAs":["https://github.com/emonbudc","https://www.facebook.com/emon.baluahaat","https://repdoc.xyz","https://www.facebook.com/Repdocbdofficial","https://www.instagram.com/repdocbdofficial"]},'
+      '{"@type":"WebSite","@id":"https://udcemon.me/#website","url":"https://udcemon.me/",'
+      '"name":"Md Abdullah Al Emon","alternateName":["Emon","\u0987\u09ae\u09a8","UDC Emon"],'
+      '"inLanguage":["en","bn"],"author":{"@id":"https://udcemon.me/#person"},'
+      '"publisher":{"@id":"https://udcemon.me/#person"}},'
+      '{"@type":"ProfilePage","@id":"https://udcemon.me/#profilepage","url":"https://udcemon.me/",'
+      '"name":"Md Abdullah Al Emon \u2014 Web & Android Developer, Bogura",'
+      '"mainEntity":{"@id":"https://udcemon.me/#person"},"isPartOf":{"@id":"https://udcemon.me/#website"}}'
+      ']}</script>')
 
 def fix_a11y(fragment):
     """Give placeholder-only fields an accessible name."""
@@ -578,7 +618,21 @@ def page_keywords(fname, title):
             seen.add(k.lower()); out.append(k)
     return ", ".join(out[:8])
 
+
+def seo_desc(fname, title, desc):
+    """Make meta description unique and substantive (SEO/GEO entity clarity)."""
+    topic = re.sub(r'\s*[—|\-]\s*Md Abdullah Al Emon.*$', '', title).strip()
+    if len(desc) >= 70:
+        return desc
+    if fname.startswith("blog-"):
+        return (f"{topic} — বাংলা গাইড। Md Abdullah Al Emon (ইমন), Repdoc-এর প্রতিষ্ঠাতা, "
+                f"বগুড়া থেকে ইউনিয়ন পরিষদ ও UDC অপারেটরদের জন্য সহজ বাংলায় ধাপে ধাপে নির্দেশনা।")
+    if desc:
+        return f"{desc.rstrip('.')} — by Md Abdullah Al Emon (Emon), Repdoc founder, Bogura, Bangladesh."
+    return f"{topic} — Md Abdullah Al Emon (Emon), web & Android developer and Repdoc founder from Bogura, Bangladesh."
+
 def page_html(fname, title, cls, shell_idx, desc, main):
+    desc = seo_desc(fname, title, desc)
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
         title = title.replace("— Md Abdullah Al Emon", "(Resource) — Md Abdullah Al Emon")
     is_home = fname == "index.html"
@@ -598,7 +652,29 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                  'simple, and prefer fast, light pages that work on modest phones and slow connections — '
                  'because that is the reality for most union parishad offices and computer shops in Bangladesh.</p>')
         main = main.replace('<p><a class="storylink"', extra + '<p><a class="storylink"', 1)
-    body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=is_home) + fix_imgs(shell[1])))
+    body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=True) + fix_imgs(shell[1])))
+    # EN pages with only a Bengali name or two (e.g. মনের গল্পঘর on projects)
+    # must not download the 135KB Anek Bangla subset; system font for those
+    # runs. Genuinely Bengali pages (resources/blog) keep Anek.
+    _bn_runs = re.findall(r'[\u0980-\u09FF]+', re.sub(r'data-bn="[^"]*"', '', body))
+    if 0 < len(_bn_runs) <= 8:
+        _parts = re.split(r'(<[^>]*>)', body)
+        for _i, _p in enumerate(_parts):
+            if not _p.startswith('<'):
+                _parts[_i] = re.sub(r'([\u0980-\u09FF][\u0980-\u09FF ]*[\u0980-\u09FF]|[\u0980-\u09FF])',
+                                    r'<span class="bn-tx">\1</span>', _p)
+        body = ''.join(_parts)
+    # tools shell: brand text hidden on mobile -> link-name; footer h4 skips
+    # a level after h2 on this page -> heading-order
+    body = body.replace('<a class="brand" href="index.html">',
+                        '<a class="brand" href="index.html" aria-label="Emon Tools — home">')
+    if fname == "tools.html":
+        _fi = body.find('<footer')
+        if _fi >= 0:
+            _foot = body[_fi:]
+            _foot = _foot.replace('<h4>', '<h3 class="hh4">').replace('</h4>', '</h3>')
+            _foot = _foot.replace('<h5>', '<h4 class="hh5">').replace('</h5>', '</h4>')
+            body = body[:_fi] + _foot
     if is_home:
         # lab hero: swap bg to static icon layer, add owner cutout in front
         body = body.replace(
@@ -615,7 +691,7 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                   f'<img class="lab-fg" src="{LAB_FG[1][0]}" '
                   f'srcset="{LAB_FG[0][0]} 800w, {LAB_FG[1][0]} 1280w" '
                   f'sizes="(max-width:720px) 100vw, 1100px" width="1280" height="549" '
-                  f'alt="" aria-hidden="true" decoding="async">')
+                  f'alt="" aria-hidden="true" fetchpriority="low" decoding="async">')
         body = body.replace('<div class="shade"></div>', '<div class="shade"></div>' + _layer, 1)
         # CTA icons (2026-12-21): Contact = mail, View My Work = briefcase
         body = body.replace('<a class="btn btn-green" href="contact.html"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>',
@@ -630,7 +706,10 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                   lambda m: 'href="/' + m.group(1) + (m.group(2) or "") + '"', body)
     preload = (f'<link rel="preload" as="image" href="{LAB_BG[1][0]}" '
                f'imagesrcset="{LAB_BG[0][0]} 800w, {LAB_BG[1][0]} 1280w" '
-               'imagesizes="(max-width:720px) 100vw, 1100px" fetchpriority="high">') if is_home else ""
+               'imagesizes="(max-width:720px) 100vw, 1100px" fetchpriority="high">'
+               f'<link rel="preload" as="image" href="{LAB_CUT[1][0]}" '
+               f'imagesrcset="{LAB_CUT[0][0]} 400w, {LAB_CUT[1][0]} 800w" '
+               'imagesizes="(max-width:720px) 45vw, 340px" fetchpriority="high">') if is_home else ""
     intro = f"<script>{intro_script}</script>" if is_home else \
         "<script>try{var l=localStorage.getItem('emon-lang');if(l==='bn'||l==='en')document.documentElement.lang=l}catch(e){}</script>"
     return f"""<!DOCTYPE html>
@@ -650,11 +729,12 @@ def page_html(fname, title, cls, shell_idx, desc, main):
 <meta name="theme-color" content="#fff7ea">
 <meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="ard" type="application/json" href="/.well-known/ard.json">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/DMSans-latin.woff2" crossorigin>
 {preload}<link rel="stylesheet" href="{css_url}">
-{intro}{LD if is_home else ''}
+{intro}{LD if fname in ('index.html','about.html','contact.html','hire-me.html') else ''}
 <script>(function(){{var u="{lang_url}";function load(){{var s=document.createElement("script");s.src=u;s.onload=function(){{if(document.documentElement.lang==="bn"&&window.__I18N)window.__I18N.apply(true)}};document.head.appendChild(s)}}
-try{{if(localStorage.getItem("emon-lang")==="bn"){{document.write('<script src="'+u+'"><\/script>')}}else if("requestIdleCallback" in window){{requestIdleCallback(load,{{timeout:3000}})}}else{{setTimeout(load,1200)}}}}catch(e){{load()}}}})();</script><script defer src="{init_url}"></script><script defer src="{router_url}"></script>
+try{{if(localStorage.getItem("emon-lang")==="bn"){{document.write('<script src="'+u+'"><\/script>')}}else{{var done=false;function once(){{if(done)return;done=true;load()}}document.addEventListener("pointerdown",once,{{once:true,passive:true}});document.addEventListener("keydown",once,{{once:true}})}}}}catch(e){{load()}}}})();</script><script defer src="{init_url}"></script><script defer src="{router_url}"></script>
 </head><body class="{html.escape(cls, quote=True)}">{body}</body></html>
 """
 
@@ -679,10 +759,46 @@ open(os.path.join(SITE, "sitemap.xml"), "w").write(sm)
 open(os.path.join(SITE, "_headers"), "w").write("""/*
   X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
   Cache-Control: public, max-age=0, must-revalidate
+  Link: </.well-known/ard.json>; rel="ard"
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 """)
 open(os.path.join(SITE, "_redirects"), "w").write("/* /index.html 200\n")
+# ARD manifest (Agentic Browsing check): empty entries[] fails validation;
+# each entry needs domain-anchored urn:air id, one delivery mode (url),
+# and 2-5 representativeQueries.
 os.makedirs(os.path.join(SITE, ".well-known"), exist_ok=True)
-open(os.path.join(SITE, ".well-known", "ard.json"), "w").write('{"specVersion": "0.91", "entries": []}\n')
+_ard = {
+    "specVersion": "0.91",
+    "entries": [
+        {
+            "identifier": "urn:air:udcemon.me:docs:llms-txt",
+            "displayName": "Md Abdullah Al Emon — Site Overview (llms.txt)",
+            "type": "text/markdown",
+            "url": "https://udcemon.me/llms.txt",
+            "representativeQueries": [
+                "Who is Md Abdullah Al Emon and what does he build?",
+                "What tools has he made for union parishad and UDC operators?",
+                "How can I contact Md Abdullah Al Emon for a project?",
+            ],
+        },
+        {
+            "identifier": "urn:air:udcemon.me:docs:sitemap",
+            "displayName": "Md Abdullah Al Emon — Sitemap",
+            "type": "application/xml",
+            "url": "https://udcemon.me/sitemap.xml",
+            "representativeQueries": [
+                "What pages does udcemon.me have?",
+                "Where are his projects and resources listed?",
+            ],
+        },
+    ],
+}
+open(os.path.join(SITE, ".well-known", "ard.json"), "w").write(json.dumps(_ard, indent=2) + "\n")
+open(os.path.join(SITE, "robots.txt"), "w").write(
+    "User-agent: *\nAllow: /\n"
+    "Sitemap: https://udcemon.me/sitemap.xml\n")
+# NOTE: no Agentmap line in robots.txt — Lighthouse SEO robots-txt audit
+# flags it as an unknown directive; ARD discovery is via <link rel="ard">
+# in every head + Link header in _headers instead.
 print("done")
