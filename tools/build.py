@@ -223,7 +223,10 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
   -webkit-mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%);
   mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%)}
  .hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.97),rgba(255,247,234,.92) 38%,rgba(255,247,234,.62) 54%,rgba(255,247,234,.18) 66%,transparent 76%)}
- .hero .lab-person-wrap{right:3.5%;height:100%}
+ /* head clearance: cutout hair touches image top edge, so shift the
+    full-height person down 26px (bottom fade absorbs it); float -7px
+    + mouse parallax -8px still leave ~11px cream above the hair */
+ .hero .lab-person-wrap{right:3.5%;height:100%;bottom:-26px}
  /* desktop bottom nav: lighter/smaller, less app-like (mobile unchanged) */
  .bottomnav{width:min(400px,calc(100vw - 24px));padding:5px;border-radius:16px;
   bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
