@@ -367,6 +367,49 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
  .hero h1{margin-top:14px}
  .hero .cta{margin-top:18px}
 }
+/* ===== Mobile hero fix 2026-12-21 (owner-approved preview) =====
+   Portrait stays LARGE on the right (taller hero, person not shrunk);
+   text moves into a narrow left column so nothing sits under the face,
+   soft cream fade behind the text, floating icon tiles only in empty
+   corners (never on face/body), CTA full width at the bottom.
+   Mobile breakpoint only — desktop layout untouched. */
+.hero .m-hero-ic{display:none}
+@media(max-width:720px){
+ .hero{min-height:clamp(512px,134vw,564px)}
+ .hero .in{min-height:clamp(512px,134vw,564px);padding:24px 18px 20px;
+  justify-content:flex-start}
+ .hero img.bg{object-position:86% center}
+ .hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.97),rgba(255,247,234,.94) 46%,rgba(255,247,234,.55) 62%,rgba(255,247,234,.12) 76%,transparent 86%)}
+ .hero .lab-fg{display:none}
+ .hero .lab-person-wrap{right:-27%;bottom:44px;height:82%;opacity:1}
+ .hero .badge{font-size:10.5px;padding:5px 10px;max-width:64%;white-space:nowrap}
+ .hero h1{width:57%;font-size:clamp(25px,6.9vw,29px);line-height:1.12;
+  min-height:0;margin-top:20px}
+ .hero h1>span:first-child{display:block;font-size:.62em;font-weight:700;
+  margin-bottom:6px}
+ .hero h1 .g{display:block}
+ .hero h1 span[data-en^="Web"]{display:block;font-size:.66em;line-height:1.28;
+  margin-top:10px;width:92%}
+ html[lang="bn"] .hero h1{min-height:0}
+ .hero .build{width:38%;font-size:14.5px;line-height:1.5;min-height:3.2em;
+  margin-top:16px}
+ .hero .cta{margin-top:auto;width:100%;flex-wrap:nowrap;gap:10px}
+ .hero .cta .btn{flex:1 1 0;height:48px;padding:0 8px;font-size:13.5px;gap:7px}
+ .hero .m-hero-ic{display:flex;align-items:center;justify-content:center;
+  position:absolute;z-index:2;width:44px;height:44px;border-radius:13px;
+  background:rgba(255,255,255,.96);color:#7f1d1d;pointer-events:none;
+  box-shadow:0 10px 22px -8px rgba(95,18,18,.35)}
+ .hero .m-hero-ic svg{width:23px;height:23px}
+ .hero .m-ic-code{top:10px;right:10px;transform:rotate(6deg)}
+ .hero .m-ic-braces{top:58px;left:50%;transform:rotate(-5deg);color:#111}
+ .hero .m-ic-github{left:24%;bottom:96px;transform:rotate(-6deg);color:#111}
+}
+@media(max-width:720px) and (min-width:561px){
+ .hero .lab-person-wrap{right:-8%}
+ .hero h1{width:52%}
+ .hero .build{width:44%}
+ .hero .m-ic-github{left:38%}
+}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -797,7 +840,15 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                   f'<img class="lab-fg" src="{LAB_FG[1][0]}" '
                   f'srcset="{LAB_FG[0][0]} 800w, {LAB_FG[1][0]} 1280w" '
                   f'sizes="(max-width:720px) 100vw, 1100px" width="1280" height="549" '
-                  f'alt="" aria-hidden="true" fetchpriority="low" decoding="async">')
+                  f'alt="" aria-hidden="true" fetchpriority="low" decoding="async">'
+                  # mobile-only floating icon tiles (CSS hides them on desktop);
+                  # placed in empty corners, never on the face/body
+                  '<span class="m-hero-ic m-ic-code" aria-hidden="true">'
+                  '<svg class="icn"><use href="#i-code"/></svg></span>'
+                  '<span class="m-hero-ic m-ic-braces" aria-hidden="true">'
+                  '<svg class="icn"><use href="#i-braces"/></svg></span>'
+                  '<span class="m-hero-ic m-ic-github" aria-hidden="true">'
+                  '<svg class="icn"><use href="#i-github"/></svg></span>')
         body = body.replace('<div class="shade"></div>', '<div class="shade"></div>' + _layer, 1)
         # CTA icons (2026-12-21): Contact = mail, View My Work = briefcase
         body = body.replace('<a class="btn btn-green" href="contact.html"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>',
