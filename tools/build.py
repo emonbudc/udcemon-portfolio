@@ -202,8 +202,8 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
    the final wrapped line count per breakpoint, so typing/rotator cause
    zero layout shift. Compact header/hero so the CTA is on the first
    screen even at 543px viewport height, clear of the bottom nav. */
-.hero{height:auto}
-.hero .in{padding:28px 30px 32px}
+.hero{height:auto;min-height:402px}
+.hero .in{padding:42px 30px 32px}
 .hero .badge{padding:5px 12px;font-size:12px}
 .hero h1{line-height:1.08;margin:12px 0 10px}
 .hero .build{font-size:17px;line-height:1.45;min-height:1.45em;margin:0}
@@ -215,15 +215,15 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .hero .cta .btn-ghost:hover{background:#7f1d1d;color:#fff7ea;border-color:#7f1d1d}
 .topbar{padding:10px 16px}
 @media(min-width:721px){
- .hero .in{max-width:min(620px,60%)}
- .hero h1{font-size:clamp(26px,2.55vw,38px);min-height:3.24em}
+ .hero .in{max-width:min(560px,57%)}
+ .hero h1{font-size:clamp(25px,2.35vw,34px);min-height:3.24em}
  html[lang="bn"] .hero h1{min-height:3.75em}
  .hero img.bg{object-position:82% center}
  .hero .lab-fg{object-position:85% center;opacity:.92;
   -webkit-mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%);
   mask-image:linear-gradient(90deg,transparent 56%,rgba(0,0,0,.55) 64%,#000 72%)}
  .hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.97),rgba(255,247,234,.92) 38%,rgba(255,247,234,.62) 54%,rgba(255,247,234,.18) 66%,transparent 76%)}
- .hero .lab-person-wrap{right:4%;height:94%}
+ .hero .lab-person-wrap{right:3.5%;height:100%}
  /* desktop bottom nav: lighter/smaller, less app-like (mobile unchanged) */
  .bottomnav{width:min(400px,calc(100vw - 24px));padding:5px;border-radius:16px;
   bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -249,9 +249,10 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
  .hero .in{padding:24px 30px 30px}
 }
 @media(max-width:720px){
- .hero{min-height:320px}
- .hero .in{padding:22px 20px 28px}
- .hero h1{font-size:27px;min-height:5.4em}
+ .hero{min-height:368px}
+ .hero .in{padding:26px 20px 28px}
+ .hero h1{font-size:24px;min-height:5.4em}
+ .hero .lab-person-wrap{right:-10%;height:88%}
  html[lang="bn"] .hero h1{min-height:6.25em}
  .hero .build{font-size:15.5px;line-height:1.5;min-height:3em}
  .hero .cta{margin-top:16px}
