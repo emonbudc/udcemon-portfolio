@@ -125,11 +125,13 @@ LAB_BG = [(_copy_final("hero-lab-800.webp", "hero-lab-800"), 800),
           (_copy_final("hero-lab-1280.webp", "hero-lab-1280"), 1280)]
 LAB_CUT = [(_copy_final("hero-cutout-400.webp", "hero-cutout-400"), 400),
            (_copy_final("hero-cutout-800.webp", "hero-cutout-800"), 800)]
+LAB_FG = [(_copy_final("hero-icons-fg-800.webp", "hero-icons-fg-800"), 800),
+          (_copy_final("hero-icons-fg-1280.webp", "hero-icons-fg-1280"), 1280)]
 LAB_CUT_W, LAB_CUT_H = 800, 1019
 # drop stale hero variants from earlier grades (unreferenced, immutable-cached)
-_keep = {os.path.basename(u) for u, _ in LAB_BG + LAB_CUT}
+_keep = {os.path.basename(u) for u, _ in LAB_BG + LAB_CUT + LAB_FG}
 for _f in os.listdir(IMGDIR):
-    if (_f.startswith("hero-lab-") or _f.startswith("hero-cutout-")) and _f not in _keep:
+    if (_f.startswith("hero-lab-") or _f.startswith("hero-cutout-") or _f.startswith("hero-icons-fg-")) and _f not in _keep:
         os.remove(os.path.join(IMGDIR, _f))
 # og-image + favicon also live in src/ so a clean rebuild keeps the maroon versions
 for _f in ("og-image.jpg", "favicon.svg"):
@@ -178,7 +180,9 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .intro-on .hero img.bg{opacity:1;transform:none}
 /* Hero lab layers 2026-12-21: icons static (bg), owner cutout floats/tilts in front */
 .hero img.bg{animation:none!important;transform:none!important}
-.hero .shade{z-index:1;background:linear-gradient(90deg,rgba(255,247,234,.92),rgba(255,247,234,.55) 40%,transparent 62%)}
+.hero .shade{z-index:1;background:linear-gradient(90deg,rgba(255,247,234,.94),rgba(255,247,234,.80) 30%,rgba(255,247,234,.30) 48%,transparent 60%)}
+.hero .lab-fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% center;z-index:2;pointer-events:none}
+@media(max-width:720px){.hero .lab-fg{object-position:100% center}.hero .shade{background:linear-gradient(90deg,rgba(255,247,234,.92),rgba(255,247,234,.68) 45%,transparent 72%)}}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
 .hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(95,18,18,.28));
@@ -475,7 +479,10 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                   f'sizes="(max-width:720px) 45vw, 340px" width="{LAB_CUT_W}" height="{LAB_CUT_H}" '
                   f'alt="" fetchpriority="high" decoding="async">'
                   f'<div class="lab-dust"></div></div>'
-)
+                  f'<img class="lab-fg" src="{LAB_FG[1][0]}" '
+                  f'srcset="{LAB_FG[0][0]} 800w, {LAB_FG[1][0]} 1280w" '
+                  f'sizes="(max-width:720px) 100vw, 1100px" width="1280" height="549" '
+                  f'alt="" aria-hidden="true" decoding="async">')
         body = body.replace('<div class="shade"></div>', '<div class="shade"></div>' + _layer, 1)
     body = body.replace("<main>", '<main id="main-content" tabindex="-1">', 1)
     body = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: 'href="/' + (m.group(1) or "") + '"', body)
