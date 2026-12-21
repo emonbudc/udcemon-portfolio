@@ -111,32 +111,29 @@ for uri in uniq:
                          srcset=", ".join(f"{u} {tw}w" for u, tw, _ in srcs) if len(srcs) > 1 else "")
 
 # ---------- hero lab layers (2026-12-21): static icon bg + owner cutout ----------
-_lab_raw = open(os.path.join(ROOT, "src", "hero-lab-bg.webp"), "rb").read()
-_lab_h = h8(_lab_raw + b"lab2")[:6]
-_lab = Image.open(io.BytesIO(_lab_raw)).convert("RGB")
-_lw, _lh = _lab.size
-_crop_h = round(_lw * 686 / 1600)
-_lab = _lab.crop((0, 40, _lw, 40 + _crop_h))  # keep HUD/icons, trim bottom text
-LAB_BG = []
-for _tw in (800, 1280):
-    _name = f"hero-lab-{_tw}-{_lab_h}"
-    _out = os.path.join(IMGDIR, _name + ".webp")
-    _lab.resize((_tw, round(_lab.size[1] * _tw / _lab.size[0])), Image.LANCZOS).save(
-        _out, "WEBP", quality=84, method=6)
-    LAB_BG.append((f"/assets/img/{_name}.webp", _tw))
-    print(_name, os.path.getsize(_out))
-_cut_raw = open(os.path.join(ROOT, "src", "hero-cutout.webp"), "rb").read()
-_cut_h = h8(_cut_raw + b"cut2")[:6]
-_cut = Image.open(io.BytesIO(_cut_raw)).convert("RGBA").crop((90, 0, 1115, 1305))
-LAB_CUT = []
-for _tw in (400, 800):
-    _name = f"hero-cutout-{_tw}-{_cut_h}"
-    _out = os.path.join(IMGDIR, _name + ".webp")
-    _cut.resize((_tw, round(_cut.size[1] * _tw / _cut.size[0])), Image.LANCZOS).save(
-        _out, "WEBP", quality=86, method=6)
-    LAB_CUT.append((f"/assets/img/{_name}.webp", _tw))
-    print(_name, os.path.getsize(_out))
-LAB_CUT_W, LAB_CUT_H = 800, round(_cut.size[1] * 800 / _cut.size[0])
+# Final graded assets are the source of truth (tone grade + white icon tiles,
+# owner-approved 2026-12-21). They are copied verbatim so a rebuild can never
+# revert the hero to the pre-grade src/hero-lab-bg.webp / hero-cutout.webp.
+# To change the hero, replace these src files; names are content hashes.
+def _copy_final(src_name, out_stem):
+    raw = open(os.path.join(ROOT, "src", src_name), "rb").read()
+    name = f"{out_stem}-{h8(raw)[:6]}"
+    open(os.path.join(IMGDIR, name + ".webp"), "wb").write(raw)
+    print(name, len(raw))
+    return f"/assets/img/{name}.webp"
+LAB_BG = [(_copy_final("hero-lab-800.webp", "hero-lab-800"), 800),
+          (_copy_final("hero-lab-1280.webp", "hero-lab-1280"), 1280)]
+LAB_CUT = [(_copy_final("hero-cutout-400.webp", "hero-cutout-400"), 400),
+           (_copy_final("hero-cutout-800.webp", "hero-cutout-800"), 800)]
+LAB_CUT_W, LAB_CUT_H = 800, 1019
+# drop stale hero variants from earlier grades (unreferenced, immutable-cached)
+_keep = {os.path.basename(u) for u, _ in LAB_BG + LAB_CUT}
+for _f in os.listdir(IMGDIR):
+    if (_f.startswith("hero-lab-") or _f.startswith("hero-cutout-")) and _f not in _keep:
+        os.remove(os.path.join(IMGDIR, _f))
+# og-image + favicon also live in src/ so a clean rebuild keeps the maroon versions
+for _f in ("og-image.jpg", "favicon.svg"):
+    shutil.copy(os.path.join(ROOT, "src", _f), os.path.join(ASSETS, _f))
 
 def fix_imgs(fragment, eager_hero=False):
     """Replace data-uri imgs with files; add dimensions/lazy/alt."""
@@ -181,7 +178,7 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .intro-on .hero img.bg{opacity:1;transform:none}
 /* Hero lab layers 2026-12-21: icons static (bg), owner cutout floats/tilts in front */
 .hero img.bg{animation:none!important;transform:none!important}
-.hero .shade{z-index:1}
+.hero .shade{z-index:1;background:linear-gradient(90deg,rgba(255,247,234,.92),rgba(255,247,234,.55) 40%,transparent 62%)}
 .hero .in{z-index:3}
 .hero .lab-person-wrap{position:absolute;right:3.5%;bottom:0;height:97%;z-index:2;pointer-events:none;will-change:transform}
 .hero .lab-person{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 24px rgba(95,18,18,.28));
@@ -342,6 +339,20 @@ def minify(code, loader):
     except Exception as e:
         print("minify skipped", loader, e)
     return code
+
+# Maroon (khayeri) palette 2026-12-21: map legacy bright reds in CSS + JS.
+MAROON = {"#d92323": "#7f1d1d", "#c62828": "#7f1d1d", "#b91c1c": "#5f1212",
+          "#e53935": "#991b1b", "#ef4444": "#991b1b", "#ff5252": "#991b1b",
+          "#ff6b5e": "#d98c7a", "#ff8a80": "#c98a7d", "#fdecec": "#f7ecec"}
+def _maroon(text):
+    text = re.sub(r"#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?\b",
+                  lambda m: MAROON.get("#" + m.group(1).lower(), "#" + m.group(1))
+                            + (m.group(2) or ""), text)
+    return (text.replace("rgba(217,35,35,", "rgba(127,29,29,")
+                .replace("rgba(255,138,128,", "rgba(168,87,81,"))
+css_all = _maroon(css_all)
+init_js = _maroon(init_js)
+lang_js = _maroon(lang_js)
 
 css_min = minify(css_all, "css")
 lang_min = minify(lang_js, "js")
