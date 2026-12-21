@@ -284,6 +284,45 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
  .wrap{padding-top:12px}
  .topbar{padding:8px 16px}
 }
+/* ===== Hero left rhythm + person brightness 2026-12-21 (owner) =====
+   One left edge for pill/heading/subline/CTA (flex column, align-start).
+   Heading reserve = actual final line count (name 1 + role 1 wide,
+   2+2 in sidebar-cramped widths), so no dead gap and no typing shift.
+   Content vertically centred in the 402px hero: top/bottom gaps equal.
+   Person brightness -5% only; face/skin tone otherwise untouched. */
+.hero .lab-person{filter:brightness(.95) drop-shadow(0 10px 24px rgba(95,18,18,.28))}
+.hero .in{display:flex;flex-direction:column;align-items:flex-start;
+ justify-content:center;min-height:402px;box-sizing:border-box;
+ padding:36px 30px}
+.hero .badge{margin:0}
+.hero h1{margin:18px 0 0}
+.hero .build{margin-top:16px}
+.hero .cta{margin-top:24px}
+@media(min-width:721px){
+ .hero h1{min-height:1.88em}
+ .hero h1 span[data-en^="Web"]{font-size:.68em}
+ html[lang="bn"] .hero h1{min-height:2.7em}
+}
+@media(min-width:721px) and (max-width:820px){
+ .hero h1{min-height:3.75em}
+ html[lang="bn"] .hero h1{min-height:4.6em}
+}
+@media(min-width:1025px) and (max-width:1239px){
+ .hero h1{min-height:3.75em}
+ html[lang="bn"] .hero h1{min-height:4.6em}
+}
+@media(max-width:720px){
+ .hero .in{min-height:368px;padding:28px 20px}
+ .hero h1{min-height:3.9em;margin-top:16px}
+ html[lang="bn"] .hero h1{min-height:4.8em}
+ .hero .build{margin-top:14px}
+ .hero .cta{margin-top:20px}
+}
+@media(max-height:620px) and (min-width:721px){
+ .hero .in{padding-top:24px;padding-bottom:24px}
+ .hero h1{margin-top:14px}
+ .hero .cta{margin-top:18px}
+}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
