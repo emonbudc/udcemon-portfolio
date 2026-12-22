@@ -454,6 +454,136 @@ body.dark .stack-group .skill-chip svg{color:#d98c7a}
 .logos div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px}
 .logos div img{width:34px;height:34px;object-fit:contain}
 .stack-group .skill-chip img{width:15px;height:15px;flex:none;object-fit:contain}
+/* ===== Group A mobile UX fixes 2026-12-22 (owner approved, one go) =====
+   UX-001 contact card clipping: long unbreakable email expanded the
+   grid column past the viewport (measured 394px on a 390px phone). */
+.grid2>*,.contact-list,.contact-list a,.linkrow{min-width:0}
+.contact-list,.contact-list a{width:100%;max-width:100%;box-sizing:border-box}
+.contact-list a>div,.linkrow>div{min-width:0}
+.contact-list span,.linkrow span{overflow-wrap:anywhere}
+.sec-card{max-width:100%;box-sizing:border-box}
+/* UX-008 back button: one pill component on every page (was plain
+   text on about/hire-me and detail pages, pill elsewhere) */
+.backlink{display:inline-flex;align-items:center;gap:5px;min-height:44px;
+ border:1px solid var(--line);background:var(--card);border-radius:99px;
+ padding:7px 16px 7px 11px;font-size:13px;font-weight:700;color:var(--body)}
+.backlink:hover{border-color:var(--green);color:var(--green-d)}
+.back-pill{min-height:44px}
+/* UX-007 bottom-nav active state also for Search/More buttons */
+.bottomnav button.on{background:var(--tint2);color:var(--green-d);font-weight:700}
+/* UX-011 small text: nothing below 12px */
+.chip,.tag2,.portrait .tag,.searchme,.exp .links a,.pop h5,.pop .hh5,
+.searchbox .res small,.stat span,.eyebrow,.meta-box small,.topbar p,
+.bottomnav a,.bottomnav button{font-size:12px}
+.tag2{letter-spacing:.06em}
+.mhead .prof>span>span{font-size:12px}
+/* UX-003 tools header = same mhead component; search lives in the page */
+.tools-head{display:flex;align-items:center;gap:10px;position:sticky;top:0;
+ z-index:45;background:var(--card);border-bottom:1px solid var(--line2);
+ margin:0 -24px 16px;padding:10px 24px}
+.tools-head .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tools-head .prof{display:flex;align-items:center;gap:11px;
+ border:1px solid var(--line);border-radius:99px;padding:4px 18px 4px 4px}
+.tools-head .prof .ava{position:relative;width:42px;height:42px;flex:none}
+.tools-head .prof img{width:42px;height:42px;border-radius:50%;
+ object-fit:cover;object-position:center 18%;border:2px solid var(--green)}
+.tools-head .prof .ava i{position:absolute;right:0;bottom:1px;width:11px;
+ height:11px;border-radius:50%;background:var(--green);border:2px solid var(--card)}
+.tools-head .prof>span:last-child{min-width:0;flex:1;display:block}
+.tools-head .prof b{color:var(--green-d);font-size:15px;display:block;line-height:1.25;white-space:normal}
+@media(max-width:720px){.tools-head .prof b{font-size:12.5px}
+ .tools-head .prof .ava,.tools-head .prof img{width:36px;height:36px}
+ .tools-head .prof{gap:8px;padding:3px 10px 3px 3px}
+ .tools-head .prof>span>span{display:none}}
+.tools-head .prof>span>span{color:var(--muted);font-size:12px;display:flex;
+ gap:4px;align-items:center}
+.tools-head .sqbtn{width:44px;height:44px;border-radius:12px;
+ border:1px solid var(--line);background:var(--card);display:grid;
+ place-items:center;color:var(--body)}
+.tools-head .sqbtn svg{width:20px;height:20px}
+.tools-searchbar{margin:0 0 14px}
+.tools-searchbar .searchfield{height:52px;border-radius:99px;max-width:640px}
+@media(max-width:1024px){.tools-head{margin:0 -14px 14px}}
+/* UX-012 carousel dots + peek of the next card on mobile */
+.car-dots{display:flex;justify-content:center;gap:2px;margin-top:6px}
+.car-dots button{width:34px;height:36px;display:grid;place-items:center;
+ background:none;border:0;cursor:pointer}
+.car-dots button i{width:8px;height:8px;border-radius:99px;background:var(--line);
+ transition:.2s;display:block}
+.car-dots button.on i{width:22px;background:var(--green)}
+.car-btns button{width:44px;height:44px}
+@media(max-width:720px){.carousel .note{flex-basis:calc(100% - 40px)}}
+/* UX-002 tap targets + UX-005 input 16px (mobile) */
+@media(max-width:1024px){.lang button{min-height:44px;min-width:42px}}
+@media(max-width:720px){
+ .mhead{padding:8px 10px;gap:6px}
+ .mhead .prof{min-height:44px}
+ .mhead .prof b{white-space:normal;line-height:1.15}
+ .mhead .sqbtn{width:44px;height:44px;border-radius:12px}
+ .mhead .tools{gap:5px}
+ .tools-head{padding:8px 10px}
+ input,textarea,select,.field input,.field select,.field textarea,
+ .chat-input input,.searchfield input{font-size:16px}
+ .fchip,.pick-chip,.searchchips a,.cat-btn{min-height:44px}
+ .det2,.tool-card .open{display:inline-flex;align-items:center;
+  min-height:44px;padding:6px 4px}
+ .viewmore{min-height:44px}
+ .exp .links a{min-height:44px;padding:8px 14px}
+ .breadcrumb a{display:inline-flex;align-items:center;min-height:40px}
+ footer li a{display:inline-flex;align-items:center;min-height:40px;padding:4px 0}
+ footer .soc{width:44px;height:44px}
+ .hero .badge{font-size:12px}
+ /* LET'S CONNECT stays one line: icon ~35px at 360px + hit-area
+    padding via ::after (layout unchanged, tap area ~46px tall) */
+ .connect{padding:18px 8px 16px}
+ .connect .row{gap:4px}
+ .connect .soc{width:clamp(34px,9.6vw,40px);height:clamp(34px,9.6vw,40px);
+  position:relative}
+ .connect .soc::after{content:"";position:absolute;inset:-6px -3px}
+}
+/* Group A round 2 (screenshot-verified 360px): header must fit —
+   profile pill shrinks/wraps, lang buttons really 44px (specificity),
+   contact card inner div is not a nested card, back pill not full width */
+.mhead .lang button,.tools-head .lang button{min-height:44px;min-width:42px}
+@media(max-width:1024px){.mhead .prof,.tools-head .prof{flex:1 1 auto;min-width:0}}
+.backlink{align-self:flex-start;width:fit-content;max-width:100%}
+.car-dots button{height:44px}
+.contact-list a>div{border:0;background:none;padding:0;border-radius:0}
+/* Group B top-3 (owner 2026-12-22): UX-101 load-more, UX-107 chip row,
+   UX-103 smaller Tools/Resources hero on mobile. Desktop unchanged. */
+.lm-hide{display:none!important}
+.loadmore-wrap{display:flex;justify-content:center;padding:18px 0 6px}
+.loadmore-btn{min-height:48px;padding:12px 26px;border-radius:99px;
+ border:1px solid var(--line);background:var(--card);color:var(--green-d);
+ font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+@media(max-width:720px){
+ .chiprow:has(>.fchip),.chiprow:has(>.cat-btn){flex-wrap:nowrap;
+  overflow-x:auto;scrollbar-width:none;padding-bottom:4px;
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,#000 92%,transparent)}
+ .chiprow:has(>.fchip)::-webkit-scrollbar,
+ .chiprow:has(>.cat-btn)::-webkit-scrollbar{display:none}
+ .chiprow>.fchip,.chiprow>.cat-btn{flex:none}
+ .tools-hero{padding:18px}
+ .tools-hero>img,.tools-hero .note,.tools-hero .chiprow{display:none}
+ .tools-hero h1,.tools-hero .hh1{font-size:25px;margin-top:10px}
+ .tools-hero p{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0;line-height:1.55}
+ .res-hero{padding:18px}
+ .res-hero h1,.res-hero .hh1{font-size:24px;margin:10px 0 8px}
+ .res-hero p{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
+ .res-hero .searchfield{margin:12px 0 0}
+ .res-hero .res-trust{display:none}
+}
+@media(max-width:720px){
+ .det,.pill{display:inline-flex;align-items:center;min-height:44px}
+ .pill{height:auto;padding-top:6px;padding-bottom:6px}
+ a.skill-chip{min-height:44px;align-items:center}
+ .res-card .row a,.meta-line a{display:inline-flex;align-items:center;
+  min-height:44px;padding:6px 2px}
+ .pill-links a{min-height:44px}
+}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -494,6 +624,125 @@ init_js = init_js.replace(
     '["mail","#ea4335","mailto:' + CONTACT_EMAIL + '","Email"]',
     '["in","#0a66c2","' + LINKEDIN_URL + '","LinkedIn"],'
     '["mail","#ea4335","mailto:' + CONTACT_EMAIL + '","Email"]', 1)
+# ---- Group A mobile UX fixes 2026-12-22 (JS side) ----
+# UX-007: bottom-nav active logic still used old hash URLs (#/projects)
+# and .html hrefs, so it stripped the .on class on every clean URL.
+init_js = init_js.replace(
+    "const slug=(location.hash.replace('#/','')||'index');\n"
+    " const section=slug.startsWith('project')?'projects.html':slug.startsWith('service')?'services.html':\n"
+    "  slug+'.html';",
+    "const slug=(location.pathname.replace(/^\\//,'').replace(/\\.html$/,'')||'index');\n"
+    " const section=slug.startsWith('project')?'/projects':slug.startsWith('service')?'/services':\n"
+    "  slug==='index'?'/':'/'+slug;")
+init_js = init_js.replace(
+    "if(a.getAttribute('href')==='index.html')",
+    "if(a.getAttribute('href')==='/')")
+init_js = init_js.replace(
+    "const nav=document.querySelector('.bottomnav');",
+    "const _sb=document.getElementById('navSearch'),_mb=document.getElementById('navMore');\n"
+    " if(_sb)_sb.classList.toggle('on',slug==='search');\n"
+    " if(_mb)_mb.classList.toggle('on',!['index','projects','services','search'].includes(slug)"
+    "&&!slug.startsWith('project')&&!slug.startsWith('service'));\n"
+    " const nav=document.querySelector('.bottomnav');")
+# UX-003: tools search/category on detail pages used dead hash routing
+init_js = init_js.replace("location.hash='#/tools'", "location.href='/tools'")
+init_js = init_js.replace("location.hash='#/search'", "location.href='/search'")
+# UX-010: name stays complete from the first moment; typing only on the
+# role line (last h1 span). BN already never types; reduced-motion full.
+init_js = init_js.replace(
+    "segs.forEach(s=>s.textContent='');",
+    "segs.forEach((s,i)=>{if(i===segs.length-1)s.textContent=''});")
+init_js = init_js.replace(
+    "segs.forEach((seg,si)=>{const text=full[si];",
+    "segs.forEach((seg,si)=>{if(si!==segs.length-1)return;const text=full[si];")
+# UX-012: carousel dot indicator synced with scroll
+init_js = init_js.replace(
+    """(function(){const car=$('noteGrid');if(!car)return;
+ const p=$('carPrev'),n=$('carNext');
+ if(p)p.onclick=()=>car.scrollBy({left:-346,behavior:'smooth'});
+ if(n)n.onclick=()=>car.scrollBy({left:346,behavior:'smooth'});})();""",
+    """(function(){const car=$('noteGrid');if(!car)return;
+ const p=$('carPrev'),n=$('carNext');
+ if(p)p.onclick=()=>car.scrollBy({left:-346,behavior:'smooth'});
+ if(n)n.onclick=()=>car.scrollBy({left:346,behavior:'smooth'});
+ const cards=[...car.children];if(cards.length<2)return;
+ const dots=document.createElement('div');dots.className='car-dots';
+ dots.setAttribute('role','tablist');dots.setAttribute('aria-label','Testimonials');
+ cards.forEach((c,i)=>{const b=document.createElement('button');
+  b.type='button';b.setAttribute('aria-label','Show note '+(i+1));
+  b.innerHTML='<i></i>';
+  b.onclick=()=>car.scrollTo({left:c.offsetLeft-4,behavior:'smooth'});
+  dots.appendChild(b);});
+ car.after(dots);
+ const sync=()=>{const w=cards[0].offsetWidth+16;
+  const idx=Math.max(0,Math.min(cards.length-1,Math.round(car.scrollLeft/w)));
+  [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===idx));};
+ let tick=false;
+ car.addEventListener('scroll',()=>{if(tick)return;tick=true;
+  requestAnimationFrame(()=>{tick=false;sync();});},{passive:true});
+ sync();})();""")
+# UX-101 (Group B): load-more on long lists, mobile only. All links stay
+# in the DOM (SEO-safe); filter/search bypasses the limit.
+init_js += r"""
+(function(){if(window.__lmInit)return;window.__lmInit=true;
+ var SEL={'/resources':'.res-card','/blog':'.blogrow',
+  '/projects':'main .grid3 > .card','/services':'main .grid3 > .card',
+  '/tools':'.tool-card'};
+ function setup(){
+  if(!window.matchMedia('(max-width:1024px)').matches)return;
+  var path=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
+  var sel=SEL[path];if(!sel)return;
+  if(document.querySelector('.loadmore-wrap'))return;
+  var items=[...document.querySelectorAll(sel)];
+  if(items.length<=24)return;
+  var shown=24,bypass=false;
+  var wrap=document.createElement('div');wrap.className='loadmore-wrap';
+  var btn=document.createElement('button');btn.type='button';
+  btn.className='loadmore-btn';wrap.appendChild(btn);
+  var anchor=items[items.length-1];
+  while(anchor.parentElement&&anchor.parentElement.classList.contains('grid3'))
+   anchor=anchor.parentElement;
+  anchor.after(wrap);
+  function label(){var left=items.length-shown;
+   var bn=document.documentElement.lang==='bn'||
+    localStorage.getItem('lang')==='bn';
+   btn.textContent=(bn?'আরও দেখুন':'Load more')+' ('+left+')';}
+  function apply(){
+   items.forEach(function(el,i){
+    el.classList.toggle('lm-hide',!bypass&&i>=shown);});
+   document.querySelectorAll('main .grid3').forEach(function(g){
+    var cards=g.querySelectorAll('.res-card');
+    if(!cards.length)return;
+    var any=[...cards].some(function(c){
+     return !c.classList.contains('lm-hide')&&c.style.display!=='none';});
+    g.classList.toggle('lm-hide',!any);
+    var head=g.previousElementSibling;
+    if(head&&head.classList.contains('cat-head'))
+     head.classList.toggle('lm-hide',!any);});
+   wrap.style.display=(!bypass&&shown<items.length)?'':'none';
+   label();}
+  btn.onclick=function(){shown+=24;apply();};
+  document.querySelectorAll('.chiprow .fchip,.chiprow .cat-btn')
+   .forEach(function(ch){ch.addEventListener('click',function(){
+    setTimeout(function(){
+     var v=ch.getAttribute('data-filter')||ch.getAttribute('data-tool-cat')||'';
+     bypass=!(v==='সব'||v==='All'||v==='');
+     if(!bypass)shown=24;
+     apply();},0);});});
+  ['resSearch','toolSearch'].forEach(function(id){
+   var inp=document.getElementById(id);if(!inp)return;
+   inp.addEventListener('input',function(){
+    bypass=inp.value.trim()!=='';if(!bypass)shown=24;
+    setTimeout(apply,0);});});
+  apply();}
+ var t=null;
+ new MutationObserver(function(){clearTimeout(t);t=setTimeout(setup,60);})
+  .observe(document.body,{childList:true});
+ setup();})();
+"""
+# UX-006/009: short search placeholder, translated both ways
+lang_js = lang_js.replace('var BN={', 'var BN={"Search…":"খুঁজুন…",', 1)
+lang_js = lang_js.replace('var EN={', 'var EN={"খুঁজুন…":"Search…",', 1)
 
 router_js = r"""
 (function(){
@@ -830,6 +1079,144 @@ def seo_desc(fname, title, desc):
         return f"{base} — by Md Abdullah Al Emon (Emon), Repdoc founder, Bogura."
     return f"{topic} — Md Abdullah Al Emon (Emon), web & Android developer and Repdoc founder from Bogura, Bangladesh."
 
+def apply_group_a(body, fname):
+    """Group A mobile UX fixes 2026-12-22 (markup side)."""
+    # UX-009: short placeholders that fit a 360px box
+    body = body.replace('placeholder="Search services, projects, blog, tools…"',
+                        'placeholder="Search…"')
+    body = body.replace('aria-label="Search services, projects, blog, tools"',
+                        'aria-label="Search"')
+    body = body.replace('placeholder="Search projects, services, tools…"',
+                        'placeholder="Search…"')
+    # UX-006: UI strings carry data-en/data-bn so both modes are complete
+    # from first paint (lang dictionary alone loads lazily in EN mode).
+    body = body.replace(
+        '<h2 class="hh3">LET\'S CONNECT</h2>',
+        '<h2 class="hh3" data-en="LET\'S CONNECT" '
+        'data-bn="যোগাযোগ করুন">LET\'S CONNECT</h2>')
+    body = body.replace('<span class="bn-tx">সব</span>',
+                        '<span data-en="All" data-bn="সব">All</span>')
+    # source markup has bare সব (bn-tx span is added later in build)
+    body = body.replace('data-filter="সব">সব</button>',
+                        'data-filter="সব"><span data-en="All" '
+                        'data-bn="সব">All</span></button>')
+    body = body.replace('data-search-cat="সব">সব</button>',
+                        'data-search-cat="সব"><span data-en="All" '
+                        'data-bn="সব">All</span></button>')
+    body = re.sub(r'(data-tool-cat="সব">.*?</svg>)সব(<span class="count-badge">)',
+                  r'\1<span data-en="All" data-bn="সব">All</span>\2',
+                  body, count=1, flags=re.S)
+    _nav_labels = [("Home", "হোম"), ("Projects", "প্রজেক্ট"),
+                   ("Services", "সার্ভিস"), ("Search", "খুঁজুন"),
+                   ("More", "আরও")]
+    # UX-007: active bottom-nav item (section for detail pages) +
+    # aria-current; Search/More are buttons -> visual .on only.
+    if fname == "index.html":
+        _target = ("a", "/")
+    elif fname.startswith("project"):
+        _target = ("a", "/projects")
+    elif fname.startswith("service"):
+        _target = ("a", "/services")
+    elif fname == "search.html":
+        _target = ("button", "navSearch")
+    else:
+        _target = ("button", "navMore")
+    def _nav(m):
+        nav = m.group(0)
+        for en, bn in _nav_labels:
+            nav = nav.replace(f"<span>{en}</span>",
+                              f'<span data-en="{en}" data-bn="{bn}">{en}</span>')
+        nav = re.sub(r' class="on"(?=[\s>])', "", nav)
+        nav = nav.replace(' aria-current="page"', "")
+        if _target[0] == "a":
+            nav = nav.replace(f'<a href="{_target[1]}"',
+                              f'<a href="{_target[1]}" class="on" '
+                              'aria-current="page"', 1)
+        else:
+            nav = nav.replace(f'<button id="{_target[1]}">',
+                              f'<button id="{_target[1]}" class="on">', 1)
+        return nav
+    body = re.sub(r'<nav class="bottomnav">.*?</nav>', _nav, body, flags=re.S)
+    # UX-003: tools shell gets the same header as every other page
+    # (profile pill left, lang/dark/grid right); the tool search moves
+    # into the page, above the cards. Search JS ids unchanged.
+    if 'class="tools-top"' in body:
+        _avatar = next(v["src"] for v in variants.values()
+                       if v["kind"] == "avatar")
+        _search = re.search(r'<div class="searchfield">.*?</div>', body, re.S)
+        _lang = re.search(r'<div class="lang">.*?</div>', body, re.S)
+        if _search and _lang:
+            _head = (
+                '<header class="mhead tools-head">\n'
+                f' <a class="prof" href="/about"><span class="ava">'
+                f'<img decoding="async" width="240" height="240" '
+                f'src="{_avatar}" alt=""><i></i></span>\n'
+                ' <span><b>Md Abdullah Al Emon</b><span>'
+                '<svg class="icn" aria-hidden="true" focusable="false">'
+                '<use href="#i-user"/></svg>View profile</span></span></a>\n'
+                f' <div class="tools">{_lang.group(0)}\n'
+                '  <button class="sqbtn darkBtn" aria-label="Dark mode">'
+                '<svg class="icn" aria-hidden="true" focusable="false">'
+                '<use href="#i-moon"/></svg></button>\n'
+                '  <button class="sqbtn appsBtn" '
+                'aria-label="My apps and tools">'
+                '<svg class="icn" aria-hidden="true" focusable="false">'
+                '<use href="#i-grid"/></svg></button>\n'
+                ' </div>\n</header>')
+            body = re.sub(r'<div class="tools-top">.*?\n </div>\n',
+                          _head + "\n", body, count=1, flags=re.S)
+            _bar = ('<div class="tools-searchbar">'
+                    + _search.group(0) + "</div>\n")
+            if fname == "tools.html":
+                body = body.replace('<div class="cat-head">',
+                                    _bar + '<div class="cat-head">', 1)
+            else:
+                body = body.replace('<section class="card sec-card">',
+                                    _bar + '<section class="card sec-card">',
+                                    1)
+    # UX-006: AI page starts in English in EN mode (was Bangla body
+    # until the lazy language dictionary loaded); BN via data-bn.
+    if fname == "ai.html":
+        _ai = [
+            ('<p style="color:var(--muted)">Repdoc, BDRIS Tools, VidGrab ও '
+             'সেবা সম্পর্কে জিজ্ঞেস করুন — উত্তর আসবে আমার নিজের তথ্য থেকে।</p>',
+             '<p style="color:var(--muted)" data-en="Ask about Repdoc, '
+             'BDRIS Tools, VidGrab and my services — answers come from my '
+             'own information." data-bn="Repdoc, BDRIS Tools, VidGrab ও '
+             'সেবা সম্পর্কে জিজ্ঞেস করুন — উত্তর আসবে আমার নিজের তথ্য '
+             'থেকে।">Ask about Repdoc, BDRIS Tools, VidGrab and my '
+             'services — answers come from my own information.</p>'),
+            ('<div class="msg bot">আসসালামু আলাইকুম! আমি ইমনের তথ্য থেকে '
+             'উত্তর দিই। Repdoc, BDRIS Tools, VidGrab, সেবা বা যোগাযোগ — '
+             'যেকোনো প্রশ্ন করুন।</div>',
+             '<div class="msg bot" data-en="Assalamu Alaikum! I answer '
+             'from Emon\'s own information. Ask anything about Repdoc, '
+             'BDRIS Tools, VidGrab, services or contact." data-bn="'
+             'আসসালামু আলাইকুম! আমি ইমনের তথ্য থেকে উত্তর দিই। Repdoc, '
+             'BDRIS Tools, VidGrab, সেবা বা যোগাযোগ — যেকোনো প্রশ্ন '
+             'করুন।">Assalamu Alaikum! I answer from Emon\'s own '
+             'information. Ask anything about Repdoc, BDRIS Tools, '
+             'VidGrab, services or contact.</div>'),
+            ('placeholder="আপনার প্রশ্ন লিখুন…"',
+             'placeholder="Write your question…"'),
+            ('aria-label="আপনার প্রশ্ন লিখুন"',
+             'aria-label="Write your question"'),
+        ]
+        for _old, _new in _ai:
+            body = body.replace(_old, _new, 1)
+        _chips = [("Repdoc কী?", "What is Repdoc?"),
+                  ("BDRIS Tools-এর দাম কত?", "How much does BDRIS Tools cost?"),
+                  ("VidGrab কীভাবে পাবো?", "How do I get VidGrab?"),
+                  ("যোগাযোগের উপায় কী?", "How can I contact you?"),
+                  ("কী কী সেবা দেন?", "What services do you offer?"),
+                  ("আপনি কোথায় কাজ করেন?", "Where do you work?")]
+        for _bn, _en in _chips:
+            body = body.replace(
+                f'data-ask="{_bn}">{_bn}</button>',
+                f'data-ask="{_bn}" data-en="{_en}" '
+                f'data-bn="{_bn}">{_en}</button>', 1)
+    return body
+
 def page_html(fname, title, cls, shell_idx, desc, main):
     desc = seo_desc(fname, title, desc).replace("support@repdoc.xyz", CONTACT_EMAIL)
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
@@ -853,6 +1240,7 @@ def page_html(fname, title, cls, shell_idx, desc, main):
         main = main.replace('<p><a class="storylink"', extra + '<p><a class="storylink"', 1)
     body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=True) + fix_imgs(shell[1])))
     body = apply_social(body, fname)
+    body = apply_group_a(body, fname)
     # Built With tiles: official logo + name (text-only where no logo)
     def _logo_tile(m):
         label = m.group(1)
@@ -1008,6 +1396,39 @@ for fname, p in PAGES.items():
     total += len(out.encode())
 print(f"wrote {len(PAGES)} pages, total {total} bytes, index {os.path.getsize(os.path.join(SITE,'index.html'))}")
 
+# UX-004: real 404 page (was soft-404: every unknown URL served the
+# homepage with status 200). Same shell/header/footer, bilingual,
+# noindex, not in the sitemap. Cloudflare Pages serves /404.html
+# with a 404 status for unmatched paths.
+_404_main = (
+    '<section class="page-head"><div class="ph-row">'
+    '<div class="ic-tile"><svg class="icn" aria-hidden="true" '
+    'focusable="false"><use href="#i-search"/></svg></div>'
+    '<h1 data-en="Page not found" data-bn="পেজটি পাওয়া যায়নি">'
+    'Page not found</h1></div>'
+    '<p class="ph-intro" data-en="The page you are looking for does '
+    'not exist or has moved. Try search, or go back home." '
+    'data-bn="আপনি যে পেজটি খুঁজছেন সেটি নেই বা সরে গেছে। সার্চ করে '
+    'দেখুন, অথবা হোমে ফিরে যান।">The page you are looking for does '
+    'not exist or has moved. Try search, or go back home.</p></section>'
+    '<section class="card sec-card"><div class="btn-row">'
+    '<a class="btn btn-green" href="/"><span data-en="Go home" '
+    'data-bn="হোমে যান">Go home</span></a>'
+    '<a class="btn btn-ghost" href="/search"><span data-en="Search" '
+    'data-bn="খুঁজুন">Search</span></a>'
+    '<a class="btn btn-ghost" href="/contact"><span data-en="Contact" '
+    'data-bn="যোগাযোগ">Contact</span></a>'
+    '</div></section>')
+_404 = page_html("404.html", "Page not found — Md Abdullah Al Emon",
+                 PAGES["about.html"][1], PAGES["about.html"][2],
+                 "This page does not exist on udcemon.me.", _404_main)
+_404 = _404.replace(
+    '<meta name="robots" content="index, follow, max-image-preview:large, '
+    'max-snippet:-1, max-video-preview:-1">',
+    '<meta name="robots" content="noindex, follow">')
+open(os.path.join(SITE, "404.html"), "w", encoding="utf-8").write(_404)
+print("wrote 404.html", len(_404.encode()))
+
 # sitemap with real URLs
 urls = ["https://udcemon.me/"] + [f"https://udcemon.me/{f[:-5]}" for f in sorted(PAGES) if f != "index.html"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
@@ -1021,7 +1442,9 @@ open(os.path.join(SITE, "_headers"), "w").write("""/*
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 """)
-open(os.path.join(SITE, "_redirects"), "w").write("/* /index.html 200\n")
+# UX-004: unknown URLs get the real 404 page + status, not soft-404.
+# All 334 sitemap pages are real HTML files, so no SPA fallback needed.
+open(os.path.join(SITE, "_redirects"), "w").write("/* /404.html 404\n")
 # ARD manifest (Agentic Browsing check): empty entries[] fails validation;
 # each entry needs domain-anchored urn:air id, one delivery mode (url),
 # and 2-5 representativeQueries.
