@@ -157,6 +157,28 @@ for _f in ("og-image.jpg", "favicon.svg"):
 # real project logos (owner 2026-12-21): Repdoc/VidGrab/BDRIS-PDF-extension
 for _f in ("logo-repdoc.webp", "logo-vidgrab.webp", "logo-bdris-pdf.webp"):
     shutil.copy(os.path.join(ROOT, "src", _f), os.path.join(IMGDIR, _f))
+# official tech logos (owner 2026-12-22): simple-icons brand SVGs in
+# src/logos/, nominative use in the Built With stack. Ajax/Motion/
+# Remotion/FlyNode have no official logo there -> keep text/icon.
+os.makedirs(os.path.join(IMGDIR, "logos"), exist_ok=True)
+for _f in os.listdir(os.path.join(ROOT, "src", "logos")):
+    if _f.endswith(".svg"):
+        shutil.copy(os.path.join(ROOT, "src", "logos", _f),
+                    os.path.join(IMGDIR, "logos", _f))
+TECH_LOGO = {"PHP": "php", "JavaScript": "javascript", "CSS": "css",
+             "Kotlin": "kotlin", "MySQL": "mysql", "SQLite": "sqlite",
+             "Three.js": "threedotjs", "GSAP": "gsap",
+             "GitHub Actions": "githubactions", "Docker": "docker",
+             "HTML": "html5", "SVG": "svg", "Cloudflare": "cloudflare",
+             "Chrome APIs": "googlechrome", "Python": "python",
+             "Bash": "gnubash"}
+def _tech_img(label, size):
+    slug = TECH_LOGO.get(label)
+    if not slug:
+        return ""
+    return (f'<img src="/assets/img/logos/{slug}.svg" alt="" '
+            f'width="{size}" height="{size}" loading="lazy" '
+            f'decoding="async">')
 
 def fix_imgs(fragment, eager_hero=False):
     """Replace data-uri imgs with files; add dimensions/lazy/alt."""
@@ -426,6 +448,10 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
 .stack-group .skill-chip{align-items:center;gap:7px}
 .stack-group .skill-chip svg{width:15px;height:15px;flex:none;color:#7f1d1d}
 body.dark .stack-group .skill-chip svg{color:#d98c7a}
+/* Official tech logos (owner 2026-12-22): Built With tiles + chips */
+.logos div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px}
+.logos div img{width:34px;height:34px;object-fit:contain}
+.stack-group .skill-chip img{width:15px;height:15px;flex:none;object-fit:contain}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -607,6 +633,13 @@ init_js = init_js.replace(
     + "'<img src=\"'" + '+PROJ_LOGO[p[1]]+'
     + "'\" alt=\"'" + '+p[1]+' + "' logo\" height=\"44\" loading=\"lazy\" decoding=\"async\">'"
     + ':I(p[0])}</div><h3>', 1)
+# Built With home grid: official logo + name (same TECH_LOGO map)
+init_js = init_js.replace(
+    "].map(l=>`<div>${l}</div>`).join('');})();",
+    "].map(l=>{const s=" + json.dumps(TECH_LOGO) + "[l];"
+    "return `<div>${s?`<img src=\"/assets/img/logos/${s}.svg\" alt=\"\" "
+    "width=\"34\" height=\"34\" loading=\"lazy\" decoding=\"async\">`:''}"
+    "<span>${l}</span></div>`}).join('');})();", 1)
 init_js = _maroon(init_js)
 lang_js = _maroon(lang_js)
 
@@ -818,6 +851,14 @@ def page_html(fname, title, cls, shell_idx, desc, main):
         main = main.replace('<p><a class="storylink"', extra + '<p><a class="storylink"', 1)
     body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=True) + fix_imgs(shell[1])))
     body = apply_social(body, fname)
+    # Built With tiles: official logo + name (text-only where no logo)
+    def _logo_tile(m):
+        label = m.group(1)
+        return f'<div>{_tech_img(label, 34)}<span>{label}</span></div>'
+    body = re.sub(r'(<section class="logos">)(.*?)(</section>)',
+                  lambda m: m.group(1) + re.sub(r'<div>([^<]+)</div>',
+                                                _logo_tile, m.group(2))
+                  + m.group(3), body, flags=re.S)
     if fname == "about.html":
         # Tech Stack chips were text-only (owner 2026-12-22): prepend an
         # existing sprite icon per chip, chosen by chip/group meaning.
@@ -838,6 +879,9 @@ def page_html(fname, title, cls, shell_idx, desc, main):
             grp, inner = m.group(1), m.group(2)
             def _chip(cm):
                 label = cm.group(1)
+                img = _tech_img(label, 15)
+                if img:
+                    return f'<span class="skill-chip">{img}{label}</span>'
                 icon = _chip_icon.get(label, _grp_icon.get(grp, "code"))
                 return (f'<span class="skill-chip"><svg class="icn" '
                         f'aria-hidden="true" focusable="false">'
