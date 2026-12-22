@@ -410,6 +410,22 @@ body.dark{--green:#d98c7a;--green-d:#c98a7d}
  .hero .build{width:44%}
  .hero .m-ic-github{left:38%}
 }
+/* ===== Connect row one line + About stack icons 2026-12-22 (owner) =====
+   8 connect icons at 40px + wrap = two lines on mobile. Mobile only:
+   no wrap, icon/gap scale with viewport so all 8 fit 360-412px.
+   Desktop unchanged. */
+@media(max-width:720px){
+ .connect{padding:18px 10px 16px;min-height:0}
+ .connect .row{flex-wrap:nowrap;gap:clamp(4px,1.4vw,8px);margin-top:14px}
+ .connect .soc{width:clamp(32px,9.4vw,40px);height:clamp(32px,9.4vw,40px);
+  flex:0 1 auto}
+ .connect .soc svg{width:15px;height:15px}
+}
+/* About Tech Stack chips carried text only — icon per chip (existing
+   sprite icons, maroon), same chip style as before. */
+.stack-group .skill-chip{align-items:center;gap:7px}
+.stack-group .skill-chip svg{width:15px;height:15px;flex:none;color:#7f1d1d}
+body.dark .stack-group .skill-chip svg{color:#d98c7a}
 """
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
@@ -802,6 +818,36 @@ def page_html(fname, title, cls, shell_idx, desc, main):
         main = main.replace('<p><a class="storylink"', extra + '<p><a class="storylink"', 1)
     body = fix_headings(fix_a11y(fix_imgs(shell[0]) + fix_imgs(main, eager_hero=True) + fix_imgs(shell[1])))
     body = apply_social(body, fname)
+    if fname == "about.html":
+        # Tech Stack chips were text-only (owner 2026-12-22): prepend an
+        # existing sprite icon per chip, chosen by chip/group meaning.
+        _grp_icon = {"Languages": "code", "Frontend": "layout",
+                     "Backend": "server", "Databases": "db",
+                     "Android": "phone2", "Browser Extensions": "puzzle",
+                     "Design": "layers", "Animation": "zap",
+                     "AI Workflows": "bot", "SEO &amp; Content": "search"}
+        _chip_icon = {"PHP": "code", "JavaScript": "braces", "Kotlin": "phone2",
+                      "HTML": "layout", "CSS": "layout", "Python": "cpu",
+                      "SQL": "db", "Shell": "wrench", "Bash": "wrench",
+                      "MySQL": "db", "SQLite": "db", "Chrome APIs": "puzzle",
+                      "GSAP": "zap", "Motion": "zap", "Three.js": "cpu",
+                      "Remotion": "yt", "AI Agents": "bot",
+                      "Bangla SEO": "search", "Schema": "braces",
+                      "Sitemaps": "map", "Search Console": "chart"}
+        def _stack_icons(m):
+            grp, inner = m.group(1), m.group(2)
+            def _chip(cm):
+                label = cm.group(1)
+                icon = _chip_icon.get(label, _grp_icon.get(grp, "code"))
+                return (f'<span class="skill-chip"><svg class="icn" '
+                        f'aria-hidden="true" focusable="false">'
+                        f'<use href="#i-{icon}"/></svg>{label}</span>')
+            inner = re.sub(r'<span class="skill-chip">([^<]+)</span>',
+                           _chip, inner)
+            return f'<div class="stack-group"><h3>{grp}</h3>{inner}</div>'
+        body = re.sub(r'<div class="stack-group"><h3>([^<]+)</h3>'
+                      r'(<div class="chiprow">.*?</div>)</div>',
+                      _stack_icons, body, flags=re.S)
     # EN pages with only a Bengali name or two (e.g. মনের গল্পঘর on projects)
     # must not download the 135KB Anek Bangla subset; system font for those
     # runs. Genuinely Bengali pages (resources/blog) keep Anek.
