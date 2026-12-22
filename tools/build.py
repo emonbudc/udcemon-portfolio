@@ -158,11 +158,12 @@ for _f in ("og-image.jpg", "favicon.svg"):
 for _f in ("logo-repdoc.webp", "logo-vidgrab.webp", "logo-bdris-pdf.webp"):
     shutil.copy(os.path.join(ROOT, "src", _f), os.path.join(IMGDIR, _f))
 # official tech logos (owner 2026-12-22): simple-icons brand SVGs in
-# src/logos/, nominative use in the Built With stack. Ajax/Motion/
-# Remotion/FlyNode have no official logo there -> keep text/icon.
+# src/logos/, nominative use in the Built With stack; FlyNode's own
+# icon.png from flynode.io (owner asked 2026-12-22). Ajax/Motion/
+# Remotion have no official logo there -> keep text/icon.
 os.makedirs(os.path.join(IMGDIR, "logos"), exist_ok=True)
 for _f in os.listdir(os.path.join(ROOT, "src", "logos")):
-    if _f.endswith(".svg"):
+    if _f.endswith((".svg", ".png")):
         shutil.copy(os.path.join(ROOT, "src", "logos", _f),
                     os.path.join(IMGDIR, "logos", _f))
 TECH_LOGO = {"PHP": "php", "JavaScript": "javascript", "CSS": "css",
@@ -171,12 +172,13 @@ TECH_LOGO = {"PHP": "php", "JavaScript": "javascript", "CSS": "css",
              "GitHub Actions": "githubactions", "Docker": "docker",
              "HTML": "html5", "SVG": "svg", "Cloudflare": "cloudflare",
              "Chrome APIs": "googlechrome", "Python": "python",
-             "Bash": "gnubash"}
+             "Bash": "gnubash", "FlyNode": "flynode.png"}
 def _tech_img(label, size):
     slug = TECH_LOGO.get(label)
     if not slug:
         return ""
-    return (f'<img src="/assets/img/logos/{slug}.svg" alt="" '
+    fn = slug if "." in slug else slug + ".svg"
+    return (f'<img src="/assets/img/logos/{fn}" alt="" '
             f'width="{size}" height="{size}" loading="lazy" '
             f'decoding="async">')
 
@@ -637,7 +639,7 @@ init_js = init_js.replace(
 init_js = init_js.replace(
     "].map(l=>`<div>${l}</div>`).join('');})();",
     "].map(l=>{const s=" + json.dumps(TECH_LOGO) + "[l];"
-    "return `<div>${s?`<img src=\"/assets/img/logos/${s}.svg\" alt=\"\" "
+    "return `<div>${s?`<img src=\"/assets/img/logos/${s.includes('.')?s:s+'.svg'}\" alt=\"\" "
     "width=\"34\" height=\"34\" loading=\"lazy\" decoding=\"async\">`:''}"
     "<span>${l}</span></div>`}).join('');})();", 1)
 init_js = _maroon(init_js)
