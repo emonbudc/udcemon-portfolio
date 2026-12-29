@@ -696,6 +696,7 @@ def transform_body(body, fname):
 
 
 def patch_init_js(init_js):
+    init_js = init_js.replace("#7f1d1d,#c98a7d", "#0a66ff,#38bdf8").replace("#7f1d1d", "#0a66ff").replace("#5f1212", "#004ecc").replace("#991b1b", "#0284c7")
     """Clean .html links in init_js, remove private projects from search index, and wire /bn/ language switcher."""
     # Remove private/preview entries from SITE_INDEX
     for rslug in REMOVED_SLUGS:
@@ -741,6 +742,60 @@ def patch_init_js(init_js):
   }}else if(!wantBn&&inBn){{
    e.preventDefault();e.stopImmediatePropagation();
    location.href=(slug==='index'?'/':'/'+slug);
+  }}
+ }},true);
+}})();
+(function(){{
+ if(window.__a11yFormsHooked)return;window.__a11yFormsHooked=true;
+ function validateField(el){{
+  if(!el||el.disabled||el.type==='hidden'||el.type==='submit'||el.type==='button')return true;
+  var wrap=el.closest('.field');if(!wrap)return true;
+  var val=(el.value||'').trim();
+  var isBn=document.documentElement.lang==='bn';
+  var msg='';
+  if(el.hasAttribute('required')&&!val){{
+   msg=isBn?'এই ঘরটি পূরণ করা আবশ্যক।':'Please fill out this required field.';
+  }}else if(el.type==='email'&&val&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(val)){{
+   msg=isBn?'অনুগ্রহ করে একটি সঠিক ইমেইল ঠিকানা লিখুন।':'Please enter a valid email address.';
+  }}
+  var errId=(el.id||el.name||'field')+'-err';
+  var errEl=wrap.querySelector('.field-err');
+  if(msg){{
+   if(!errEl){{errEl=document.createElement('p');errEl.className='field-err';errEl.id=errId;errEl.setAttribute('role','alert');wrap.appendChild(errEl);}}
+   errEl.textContent=msg;
+   el.setAttribute('aria-invalid','true');
+   el.setAttribute('aria-describedby',errEl.id);
+   return false;
+  }}else{{
+   if(errEl)errEl.remove();
+   el.removeAttribute('aria-invalid');
+   if(el.getAttribute('aria-describedby')===errId)el.removeAttribute('aria-describedby');
+   return true;
+  }}
+ }}
+ document.addEventListener('blur',function(e){{
+  var t=e.target;
+  if(t&&t.form&&(t.form.id==='contactForm'||t.form.id==='consultForm')&&(t.value||'').trim()){{validateField(t);}}
+ }},true);
+ document.addEventListener('input',function(e){{
+  var t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute('aria-invalid')==='true'){{validateField(t);}}
+ }},true);
+ document.addEventListener('submit',function(e){{
+  var form=e.target;
+  if(!form||(form.id!=='contactForm'&&form.id!=='consultForm'))return;
+  var fields=Array.prototype.slice.call(form.querySelectorAll('input,textarea,select'));
+  var firstBad=null;
+  fields.forEach(function(f){{if(!validateField(f)&&!firstBad)firstBad=f;}});
+  var status=form.querySelector('.form-status');
+  if(!status){{status=document.createElement('div');status.className='form-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.appendChild(status);}}
+  var isBn=document.documentElement.lang==='bn';
+  if(firstBad){{
+   e.preventDefault();e.stopImmediatePropagation();
+   status.textContent=isBn?'অনুগ্রহ করে চিহ্নিত ঘরগুলো সঠিকভাবে পূরণ করুন।':'Please fix the highlighted fields before sending.';
+   firstBad.focus();
+  }}else{{
+   status.textContent=isBn?'আপনার বার্তা প্রস্তুত করা হচ্ছে…':'Opening your message…';
   }}
  }},true);
 }})();
@@ -818,13 +873,13 @@ HYPEROS_CSS = """
   --ink:#0f172a;
   --body:#334155;
   --muted:#52637a;
-  --faint:#64748b;
+  --faint:#596980;
   --line:#dbe5f4;
   --line2:#e9f0fa;
-  --green:#0a66ff;
-  --green-d:#004ecc;
-  --teal:#0284c7;
-  --tint:rgba(10,102,255,.10);
+  --green:#0058e6;
+  --green-d:#0044b8;
+  --teal:#0369a1;
+  --tint:rgba(0,88,230,.10);
   --tint2:#e8f1ff;
   --soft:#f6f9fe;
   --soft2:#eaf1fb;
@@ -843,7 +898,7 @@ body.dark{
   --ink:#f1f5ff;
   --body:#cbd5e8;
   --muted:#94a6c4;
-  --faint:#6c80a3;
+  --faint:#7b8fb3;
   --line:#1e2d4d;
   --line2:#16223b;
   --green:#3b8bff;
@@ -1177,30 +1232,218 @@ body.dark .case-box{background:rgba(59,139,255,.06)}
 }
 .about-socials .soc{width:100%;height:44px;border-radius:13px}
 
+
+/* ==========================================================================
+   STANDALONE CENTERED GREETING BLOCK (.card.topbar) — DESKTOP & MOBILE
+   Distinct HyperOS 4 Soft Light Glass pill above hero with smooth animations
+   ========================================================================== */
+@keyframes topbarRise{
+  0%{opacity:0;transform:translateY(-8px) scale(.985)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes topbarSheen{
+  0%,100%{transform:translateX(-120%) skewX(-18deg);opacity:0}
+  45%{opacity:0}
+  52%{opacity:.55}
+  65%{transform:translateX(220%) skewX(-18deg);opacity:0}
+}
+@keyframes dotPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(10,102,255,.38)}
+  50%{box-shadow:0 0 0 7px rgba(10,102,255,0)}
+}
+
+.card.topbar{
+  position:sticky;top:14px;z-index:40;
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  padding:14px 20px!important;
+  margin:0 0 16px!important;
+  border-radius:22px!important;
+  background:linear-gradient(135deg,rgba(10,102,255,.08),rgba(56,189,248,.07) 48%,rgba(255,255,255,.90))!important;
+  border:1px solid rgba(10,102,255,.20)!important;
+  box-shadow:0 12px 28px -12px rgba(10,102,255,.20),0 2px 6px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  backdrop-filter:blur(22px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(185%)!important;
+  overflow:hidden;
+  animation:topbarRise .62s var(--spring) both;
+}
+body.dark .card.topbar{
+  background:linear-gradient(135deg,rgba(59,139,255,.18),rgba(14,165,233,.12) 48%,rgba(16,25,45,.88))!important;
+  border-color:rgba(96,165,250,.28)!important;
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.60),inset 0 1px 0 rgba(219,234,254,.14)!important;
+}
+.card.topbar::after{
+  content:"";
+  position:absolute;top:0;left:0;width:36%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  pointer-events:none;
+  animation:topbarSheen 7.5s ease-in-out infinite;
+}
+body.dark .card.topbar::after{
+  background:linear-gradient(90deg,transparent,rgba(147,197,253,.16),transparent);
+}
+.card.topbar .dot{
+  justify-self:start;
+  width:10px;height:10px;border-radius:50%;
+  background:linear-gradient(135deg,#0a66ff,#38bdf8);
+  margin:0;
+  animation:dotPulse 2.8s ease-in-out infinite;
+}
+.card.topbar > div:first-of-type{
+  grid-column:2;
+  text-align:center;
+  min-width:0;
+}
+.card.topbar > div:first-of-type b{
+  display:block;
+  font-size:15.5px!important;
+  font-weight:700!important;
+  line-height:1.3;
+  letter-spacing:-0.015em;
+  color:var(--green-d)!important;
+}
+body.dark .card.topbar > div:first-of-type b{color:#93c5fd!important}
+.card.topbar > div:first-of-type p{
+  margin:3px auto 0!important;
+  font-size:12.5px!important;
+  line-height:1.45!important;
+  color:var(--body)!important;
+  max-width:46ch;
+  text-wrap:balance;
+}
+.card.topbar .tools{
+  grid-column:3;
+  justify-self:end;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* Tablet & Mobile: standalone centered glass card with crisp breathing room above hero */
+@media(max-width:1024px){
+  .card.topbar{
+    position:relative!important;top:auto!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:4px!important;
+    padding:14px 20px 15px!important;
+    margin:10px 0 14px!important;
+    border-radius:20px!important;
+    text-align:center!important;
+  }
+  .card.topbar .dot{
+    display:block!important;
+    position:static!important;
+    width:8px!important;height:8px!important;
+    margin:0 auto 2px!important;
+  }
+  .card.topbar .tools{display:none!important}
+  .card.topbar > div:first-of-type{width:100%;text-align:center!important}
+  .card.topbar > div:first-of-type b{font-size:15px!important}
+  .card.topbar > div:first-of-type p{font-size:12.5px!important;display:block!important}
+}
+@media(max-width:640px){
+  .card.topbar{
+    padding:13px 16px 14px!important;
+    margin:8px 0 14px!important;
+    border-radius:18px!important;
+  }
+  .card.topbar > div:first-of-type b{font-size:14.5px!important}
+  .card.topbar > div:first-of-type p{font-size:12px!important;line-height:1.45!important}
+}
+
+/* Respect reduced motion for greeting block animations */
+@media(prefers-reduced-motion:reduce){
+  .card.topbar,.card.topbar::after,.card.topbar .dot{animation:none!important}
+  .card.topbar::after{display:none!important}
+}
+
 /* Respect reduced motion */
 @media(prefers-reduced-motion:reduce){
   .card,.card:hover,.btn,.pill,.soc,#connectRow a,.circbtn,.bottomnav a,.bottomnav button{transition:none!important;transform:none!important}
 }
+
+/* ==========================================================================
+   UI/UX PRO MAX AUDIT POLISH: A11y, Touch Targets, >=12px Type, Form Errors
+   ========================================================================== */
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.skip-link{
+  position:fixed;top:-64px;left:12px;z-index:1000;
+  padding:10px 16px;border-radius:12px;
+  background:var(--green);color:#fff;font-weight:700;font-size:14px;
+  text-decoration:none;box-shadow:0 8px 24px rgba(0,88,230,.32);
+  transition:top .18s var(--spring);
+}
+.skip-link:focus{top:12px;outline:3px solid #fff;outline-offset:2px}
+main:focus{outline:none}
+
+/* Raise sub-12px micro-labels to >=12px for readability (especially Bangla) */
+.chip,.tag2,.portrait .tag,.searchme,.exp .links a,
+.bottomnav a,.bottomnav button,.pop h5,.pop .hh5,
+.searchbox .res small,.mhead .prof span,.stat span,
+.eyebrow,.meta-box small,.topbar p,.hero .badge{
+  font-size:max(12px,0.75rem);
+}
+
+/* Touch target minimums (44x44px) with comfortable spacing */
+.soc,.car-btns button{min-width:44px;min-height:44px}
+.lang button{min-width:44px;min-height:36px}
+.pill,.chip{min-height:36px;display:inline-flex;align-items:center}
+@media(pointer:coarse),(max-width:768px){
+  .soc,.car-btns button,.lang button,.pill,.chip,.circbtn{min-width:44px;min-height:44px}
+  .soc-row,.car-btns,.pill-links{gap:8px}
+}
+
+/* Accessible inline form validation & status feedback */
+.field [aria-invalid="true"]{
+  border-color:#b42318!important;
+  box-shadow:0 0 0 3px rgba(180,35,24,.14)!important;
+}
+body.dark .field [aria-invalid="true"]{
+  border-color:#f87171!important;
+  box-shadow:0 0 0 3px rgba(248,113,113,.18)!important;
+}
+.field-err{
+  margin:5px 0 0;font-size:12.5px;line-height:1.4;font-weight:600;
+  color:#b42318;
+}
+body.dark .field-err{color:#fca5a5}
+.form-status{
+  margin-top:12px;min-height:1.4em;font-size:13.5px;font-weight:600;
+  color:var(--green-d);
+}
+body.dark .form-status{color:#93c5fd}
 """
 
 
 def upgrade_css(css: str) -> str:
     replacements = [
-        ("#7f1d1d", "#0a66ff"), ("#7F1D1D", "#0a66ff"),
-        ("#5f1212", "#004ecc"), ("#5F1212", "#004ecc"),
-        ("#991b1b", "#0284c7"), ("#991B1B", "#0284c7"),
+        ("#7f1d1d", "#0058e6"), ("#7F1D1D", "#0058e6"),
+        ("#5f1212", "#0044b8"), ("#5F1212", "#0044b8"),
+        ("#991b1b", "#0369a1"), ("#991B1B", "#0369a1"),
         ("#b91c1c", "#2563eb"), ("#d98c7a", "#60a5fa"),
         ("#f7ecec", "#e8f1ff"), ("#fff7ea", "#f2f6fc"),
         ("#fffaf2", "#f6f9fe"), ("#f7ead9", "#eaf1fb"),
         ("#eadfce", "#dbe5f4"), ("#f3e9d7", "#e9f0fa"),
         ("#2b1214", "#112242"),
-        ("rgba(127,29,29,", "rgba(10,102,255,"),
-        ("rgba(95,18,18,", "rgba(0,78,204,"),
-        ("rgba(153,27,27,", "rgba(2,132,199,"),
+        ("rgba(127,29,29,", "rgba(0,88,230,"),
+        ("rgba(95,18,18,", "rgba(0,68,184,"),
+        ("rgba(153,27,27,", "rgba(3,105,161,"),
         ("rgba(217,140,122,", "rgba(96,165,250,"),
+        ("height:min(868px,calc(100vh - 32px))",
+         "height:min(868px,calc(100vh - 32px));height:min(868px,calc(100dvh - 32px))"),
     ]
     for old, new in replacements:
         css = css.replace(old, new)
+    # Replace implicit `transition:.2s` (which animates all properties) with scoped GPU/paint props
+    css = re.sub(
+        r"transition\s*:\s*(0?\.\d+s)\s*([;}])",
+        r"transition:transform \1,background-color \1,border-color \1,color \1,box-shadow \1,opacity \1\2",
+        css,
+    )
     if "HYPEROS 4 SOFT LIGHT GLASS THEME" not in css:
         css = css + "\n" + HYPEROS_CSS
     return css

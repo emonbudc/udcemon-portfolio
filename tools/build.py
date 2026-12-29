@@ -752,7 +752,7 @@ function fileFor(path){var slug=path.replace(/^\//,'').replace(/\/$/,'');
   if(!slug)return 'index.html'; if(/\.html$/.test(slug))return slug; return slug+'.html';}
 function cleanFor(file){return file==='index.html'?'/':'/'+file.replace(/\.html$/,'');}
 function currentFile(){return fileFor(location.pathname);}
-function apply(doc,file,anchor){
+function apply(doc,file,anchor,restoreY){
   document.title=doc.title;
   var d=doc.querySelector('meta[name="description"]'),m=document.querySelector('meta[name="description"]');
   if(d&&m)m.setAttribute('content',d.getAttribute('content'));
@@ -763,24 +763,32 @@ function apply(doc,file,anchor){
   if(file==='index.html'){window.__introReplay=true;window.__introStarted=false;
     document.documentElement.classList.add('intro-on');}
   if(window.__initSite)window.__initSite();
+  var ann=document.getElementById('routeAnnouncer');
+  if(ann)ann.textContent=document.title;
+  var mainEl=document.getElementById('main')||document.querySelector('main');
+  if(mainEl&&typeof mainEl.focus==='function'){try{mainEl.focus({preventScroll:true})}catch(e){}}
   if(anchor){var el=document.getElementById(anchor);
     if(el){el.scrollIntoView();return;}}
+  if(typeof restoreY==='number'){window.scrollTo({top:restoreY,left:0,behavior:'instant'});return;}
   window.scrollTo({top:0,left:0,behavior:'instant'});
 }
-function render(file,anchor){
-  if(cache[file]){apply(cache[file],file,anchor);return;}
+function render(file,anchor,restoreY){
+  if(cache[file]){apply(cache[file],file,anchor,restoreY);return;}
   document.body.setAttribute('aria-busy','true');
   fetch('/'+file,{headers:{'X-Requested-With':'spa'}}).then(function(r){
     if(!r.ok)throw new Error(r.status);return r.text();
   }).then(function(t){
     var doc=new DOMParser().parseFromString(t,'text/html');
     cache[file]=doc;document.body.removeAttribute('aria-busy');
-    apply(doc,file,anchor);
+    apply(doc,file,anchor,restoreY);
   }).catch(function(){location.href=cleanFor(file);});
 }
 function go(file,anchor,push){
   var url=cleanFor(file)+(anchor?'#'+anchor:'');
-  if(push)history.pushState({file:file},'',url);
+  if(push){
+    try{history.replaceState({file:currentFile(),scrollY:window.scrollY},'',location.href);}catch(e){}
+    history.pushState({file:file,scrollY:0},'',url);
+  }
   render(file,anchor);
 }
 document.addEventListener('click',function(e){
@@ -797,21 +805,18 @@ document.addEventListener('click',function(e){
 document.addEventListener('mouseover',function(e){
   var t=e.target.closest&&e.target.closest('a[href]');if(!t)return;
   var href=t.getAttribute('href')||'';
-  var m=/^(?:\/)?([a-z0-9-]+)(?:\.html)?(?:#.+)?$/.exec(href);
+  var m=/^(?:\/)?([a-z0-9-]+)(?:\.html)?(?:#(.+))?$/.exec(href);
   if(!m||href.indexOf('://')>-1)return;
   var f=m[1]==='index'?'index.html':m[1]+'.html';
   if(cache[f])return;cache[f]=null;
   fetch('/'+f).then(function(r){return r.text()}).then(function(t){
     cache[f]=new DOMParser().parseFromString(t,'text/html');}).catch(function(){delete cache[f];});
 },{passive:true});
-window.addEventListener('popstate',function(){render(currentFile(),null);});
+window.addEventListener('popstate',function(e){
+  var y=e.state&&typeof e.state.scrollY==='number'?e.state.scrollY:0;
+  render(currentFile(),null,y);
+});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
-function desktop(){return window.innerWidth>720}
-window.addEventListener('wheel',function(e){if(desktop()&&e.ctrlKey)e.preventDefault()},{passive:false});
-window.addEventListener('keydown',function(e){
-  if(desktop()&&(e.ctrlKey||e.metaKey)&&['+','-','=','0'].indexOf(e.key)>-1)e.preventDefault();});
-['gesturestart','gesturechange','gestureend'].forEach(function(t){
-  document.addEventListener(t,function(e){e.preventDefault()})});
 // old hash URLs (#/projects) -> clean URL, no hash left in address bar
 if(location.hash.indexOf('#/')===0){
   var slug=location.hash.slice(2);
@@ -1006,16 +1011,54 @@ def apply_social(body, fname):
     return body
 
 def fix_a11y(fragment):
-    """Give placeholder-only fields an accessible name."""
+    """Bind visible <label>s with for/id, add autocomplete, and give placeholder-only fields an accessible name."""
+    _auto = {"name": "name", "email": "email", "phone": "tel", "tel": "tel"}
+    _used_ids = set()
+
+    def _pair_label(m):
+        lbl_txt = m.group(1)
+        tag_name = m.group(2)
+        attrs = m.group(3)
+        nm_m = re.search(r'name="([^"]+)"', attrs)
+        id_m = re.search(r'id="([^"]+)"', attrs)
+        if id_m:
+            fid = id_m.group(1)
+        else:
+            base = "f-" + re.sub(r"[^a-z0-9]+", "-", (nm_m.group(1) if nm_m else lbl_txt).lower()).strip("-")
+            fid = base
+            n = 2
+            while fid in _used_ids:
+                fid = f"{base}-{n}"
+                n += 1
+            _used_ids.add(fid)
+            attrs = f' id="{html.escape(fid, quote=True)}"' + attrs
+        if nm_m and "autocomplete=" not in attrs and nm_m.group(1).lower() in _auto:
+            attrs += f' autocomplete="{_auto[nm_m.group(1).lower()]}"'
+        # Remove redundant aria-label when a real visible <label for> is now bound
+        attrs = re.sub(r'\s*aria-label="[^"]*"', '', attrs)
+        return f'<label for="{html.escape(fid, quote=True)}">{lbl_txt}</label><{tag_name}{attrs}>'
+
+    fragment = re.sub(
+        r'<label>([^<]+)</label>\s*<(input|textarea|select)([^>]*)>',
+        _pair_label,
+        fragment,
+    )
+    bound_ids = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', fragment))
+
     def repl(m):
         tag = m.group(0)
-        if "aria-label" in tag: return tag
+        if "aria-label" in tag:
+            return tag
+        id_m = re.search(r'id="([^"]+)"', tag)
+        if id_m and id_m.group(1) in bound_ids:
+            return tag
         ph = re.search(r'placeholder="([^"]+)"', tag)
         label = ph.group(1).replace("…", "").strip() if ph else ""
         if not label:
             ty = re.search(r'type="([^"]+)"', tag)
             label = {"date": "Date", "time": "Time", "number": "Number"}.get(ty.group(1) if ty else "", "Input")
         return tag.replace("<" + m.group(1), f'<{m.group(1)} aria-label="{html.escape(label, quote=True)}"', 1)
+
     fragment = re.sub(r'<(input|textarea|select)[^>]*>', repl, fragment)
     return fragment.replace('<svg class="icn">', '<svg class="icn" aria-hidden="true" focusable="false">')
 
@@ -1397,6 +1440,18 @@ def page_html(fname, title, cls, shell_idx, desc, main, is_bn=False, pretranslat
     font_preload = '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/AnekBangla-bengali.woff2" crossorigin>' if is_bn else '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/DMSans-latin.woff2" crossorigin>'
     ld_block = MU.build_json_ld(fname, title, desc, canon, is_bn=is_bn) if fname != "404.html" else ""
     bn_intro = "<script>document.documentElement.lang='bn';try{localStorage.setItem('emon-lang','bn')}catch(e){}</script>" if is_bn else intro
+    body = body.replace('<svg class="icn">', '<svg class="icn" aria-hidden="true" focusable="false">')
+    if '<main>' in body:
+        body = body.replace('<main>', '<main id="main" tabindex="-1">', 1)
+    elif '<main ' in body and 'id="main"' not in body:
+        body = body.replace('<main ', '<main id="main" tabindex="-1" ', 1)
+    skip_label = "মূল কনটেন্টে যান" if is_bn else "Skip to main content"
+    skip_html = (
+        f'<a class="skip-link" href="#main">{skip_label}</a>'
+        '<div id="routeAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>'
+    )
+    if 'class="skip-link"' not in body:
+        body = skip_html + body
     return f"""<!DOCTYPE html>
 <html lang="{html_lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1415,7 +1470,7 @@ def page_html(fname, title, cls, shell_idx, desc, main, is_bn=False, pretranslat
 <meta name="twitter:description" content="{html.escape(desc, quote=True)}">
 <meta name="twitter:image" content="https://udcemon.me/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
-<meta name="theme-color" content="#0a66ff">
+<meta name="theme-color" content="#0058e6">
 <meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="ard" type="application/json" href="/.well-known/ard.json">

@@ -16,16 +16,16 @@
 <meta name="twitter:description" content="Shop Income Planner — plan daily service income against monthly shop costs — by Md Abdullah Al Emon (Emon), Repdoc founder, Bogura.">
 <meta name="twitter:image" content="https://udcemon.me/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
-<meta name="theme-color" content="#0a66ff">
+<meta name="theme-color" content="#0058e6">
 <meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="ard" type="application/json" href="/.well-known/ard.json">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/DMSans-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.2256a053.css">
+<link rel="stylesheet" href="/assets/app.a351918e.css">
 <script>try{var l=localStorage.getItem('emon-lang');if(l==='bn'||l==='en')document.documentElement.lang=l}catch(e){}</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://udcemon.me/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://udcemon.me/tools"},{"@type":"ListItem","position":3,"name":"Shop Income Planner","item":"https://udcemon.me/tool-shop-income-planner"}]}]}</script>
-<script>(function(){var u="/assets/lang.2d3e3983.js";function load(){var s=document.createElement("script");s.src=u;s.onload=function(){if(document.documentElement.lang==="bn"&&window.__I18N)window.__I18N.apply(true)};document.head.appendChild(s)}
-try{if(localStorage.getItem("emon-lang")==="bn"){document.write('<script src="'+u+'"><\/script>')}else{var done=false;function once(){if(done)return;done=true;load()}document.addEventListener("pointerdown",once,{once:true,passive:true});document.addEventListener("keydown",once,{once:true})}}catch(e){load()}})();</script><script defer src="/assets/init.f1c86730.js"></script><script defer src="/assets/router.eb15611b.js"></script>
-</head><body class="sub">
+<script>(function(){var u="/assets/lang.50864e57.js";function load(){var s=document.createElement("script");s.src=u;s.onload=function(){if(document.documentElement.lang==="bn"&&window.__I18N)window.__I18N.apply(true)};document.head.appendChild(s)}
+try{if(localStorage.getItem("emon-lang")==="bn"){document.write('<script src="'+u+'"><\/script>')}else{var done=false;function once(){if(done)return;done=true;load()}document.addEventListener("pointerdown",once,{once:true,passive:true});document.addEventListener("keydown",once,{once:true})}}catch(e){load()}})();</script><script defer src="/assets/init.0ab919ff.js"></script><script defer src="/assets/router.c7ddb20b.js"></script>
+</head><body class="sub"><a class="skip-link" href="#main">Skip to main content</a><div id="routeAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
@@ -98,7 +98,7 @@ try{if(localStorage.getItem("emon-lang")==="bn"){document.write('<script src="'+
    <p style="font-size:13px">If a problem repeats daily, it deserves a tool.</p>
    <a class="btn btn-green" href="https://wa.me/8801336710020" style="height:40px;padding:0 18px">Request a Tool</a></div>
   </aside>
-  <main id="main-content" tabindex="-1">
+  <main id="main" tabindex="-1" id="main-content" tabindex="-1">
 <div class="tools-searchbar"><div class="searchfield"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><input aria-label="Search tools" id="toolSearch" type="search" placeholder="Search tools…" autocomplete="off"></div></div>
 <section class="card sec-card">
  <nav class="breadcrumb"><a href="/">Home</a> › <a href="/tools">Tools</a> › <span>Shop Income Planner</span></nav>
@@ -110,7 +110,7 @@ try{if(localStorage.getItem("emon-lang")==="bn"){document.write('<script src="'+
 <section>
  <div class="mode-tabs"><button class="dur-btn on">Calculate</button><a class="dur-btn" href="/tools">All Tools</a><a class="dur-btn" href="https://wa.me/8801336710020">Ask on WhatsApp</a></div>
  <div class="calc-grid">
-  <form class="card calc-inputs" data-calc="income"><div class="form-grid"><div class="field"><label>দৈনিক আয় (৳) / Daily income</label><input aria-label="e.g. 1500" name="a" type="number" placeholder="e.g. 1500"></div><div class="field"><label>মাসিক খরচ (৳) / Monthly cost</label><input aria-label="e.g. 20000" name="b" type="number" placeholder="e.g. 20000"></div><div class="field"><label>কাজের দিন / Working days</label><input aria-label="26" name="c" type="number" placeholder="26"></div></div>
+  <form class="card calc-inputs" data-calc="income"><div class="form-grid"><div class="field"><label for="f-a">দৈনিক আয় (৳) / Daily income</label><input id="f-a" name="a" type="number" placeholder="e.g. 1500"></div><div class="field"><label for="f-b">মাসিক খরচ (৳) / Monthly cost</label><input id="f-b" name="b" type="number" placeholder="e.g. 20000"></div><div class="field"><label for="f-c">কাজের দিন / Working days</label><input id="f-c" name="c" type="number" placeholder="26"></div></div>
    <div class="btn-row" style="margin-top:18px"><button type="submit" class="btn btn-green"><svg class="icn" aria-hidden="true" focusable="false"><use href="#i-checkc"/></svg>Calculate</button>
    <button type="reset" class="btn btn-ghost">Reset</button></div></form>
   <div class="card result-panel"><div class="rhead">Result</div>
