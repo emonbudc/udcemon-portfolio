@@ -10,6 +10,7 @@ Run: python3 tools/build.py   (needs node; esbuild via npx for minify, optional)
 """
 import base64, hashlib, html, io, json, os, re, shutil, subprocess, sys
 from PIL import Image
+import mission_upgrade as MU
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src", "legacy-index.html")
@@ -588,7 +589,7 @@ body.dark .stack-group .skill-chip svg{color:#d98c7a}
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
                   "color:var(--green-d);font-weight:800;font-size:15px")
-css_all = css + "\n" + fix_style + "\n" + css_extra
+css_all = css + "\n" + fix_style + "\n" + css_extra + "\n" + MU.HYPEROS_CSS
 def _alias_headings(css_text):
     def repl(m):
         sel, brace = m.group(1), m.group(2)
@@ -891,6 +892,8 @@ init_js = init_js.replace(
     "return `<div>${s?`<img src=\"/assets/img/logos/${s.includes('.')?s:s+'.svg'}\" alt=\"\" "
     "width=\"34\" height=\"34\" loading=\"lazy\" decoding=\"async\">`:''}"
     "<span>${l}</span></div>`}).join('');})();", 1)
+init_js = MU.patch_init_js(init_js)
+router_js = MU.patch_router_js(router_js)
 init_js = _maroon(init_js)
 lang_js = _maroon(lang_js)
 
@@ -1217,12 +1220,20 @@ def apply_group_a(body, fname):
                 f'data-bn="{_bn}">{_en}</button>', 1)
     return body
 
-def page_html(fname, title, cls, shell_idx, desc, main):
-    desc = seo_desc(fname, title, desc).replace("support@repdoc.xyz", CONTACT_EMAIL)
+def page_html(fname, title, cls, shell_idx, desc, main, is_bn=False, pretranslated_body=None):
+    if not is_bn and fname in MU.EN_SEO_OVERRIDES:
+        title, desc = MU.EN_SEO_OVERRIDES[fname]
+    if is_bn and fname in MU.BN_PAGES:
+        title, desc, _bn_kw = MU.BN_PAGES[fname]
+    else:
+        _bn_kw = None
+        desc = seo_desc(fname, title, desc).replace("support@repdoc.xyz", CONTACT_EMAIL)
     if fname.startswith("resource-") and "— Md Abdullah Al Emon" in title:
         title = title.replace("— Md Abdullah Al Emon", "(Resource) — Md Abdullah Al Emon")
     is_home = fname == "index.html"
-    canon = "https://udcemon.me/" if is_home else f"https://udcemon.me/{fname[:-5]}"  # Pages 308s .html -> clean
+    en_url = "https://udcemon.me/" if is_home else f"https://udcemon.me/{fname[:-5]}"
+    bn_url = "https://udcemon.me/bn/" if is_home else f"https://udcemon.me/bn/{fname[:-5]}"
+    canon = bn_url if is_bn else en_url
     shell = SHELLS[shell_idx]
     if is_home:
         # meaningful extra copy (word count) inside existing About text, no new layout
@@ -1350,6 +1361,19 @@ def page_html(fname, title, cls, shell_idx, desc, main):
     body = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: 'href="/' + (m.group(1) or "") + '"', body)
     body = re.sub(r'href="([a-z0-9-]+)\.html(#[^"]*)?"',
                   lambda m: 'href="/' + m.group(1) + (m.group(2) or "") + '"', body)
+    body = MU.transform_body(body, fname)
+    if pretranslated_body is not None:
+        body = pretranslated_body
+    if is_bn:
+        # Mark Bangla toggle active in static /bn/ HTML & route sibling bilingual links to /bn/
+        body = body.replace('<button class="on" data-lang="en">EN</button><button data-lang="bn">',
+                            '<button data-lang="en">EN</button><button class="on" data-lang="bn">')
+        for _bf in MU.BN_PAGES:
+            _bslug = _bf[:-5]
+            if _bf == "index.html":
+                body = body.replace('href="/"', 'href="/bn/"')
+            else:
+                body = body.replace(f'href="/{_bslug}"', f'href="/bn/{_bslug}"')
     preload = (f'<link rel="preload" as="image" href="{LAB_BG[1][0]}" '
                f'imagesrcset="{LAB_BG[0][0]} 800w, {LAB_BG[1][0]} 1280w" '
                'imagesizes="(max-width:720px) 100vw, 1100px" fetchpriority="high">'
@@ -1358,27 +1382,46 @@ def page_html(fname, title, cls, shell_idx, desc, main):
                'imagesizes="(max-width:720px) 45vw, 340px" fetchpriority="high">') if is_home else ""
     intro = f"<script>{intro_script}</script>" if is_home else \
         "<script>try{var l=localStorage.getItem('emon-lang');if(l==='bn'||l==='en')document.documentElement.lang=l}catch(e){}</script>"
+    html_lang = "bn" if is_bn else "en"
+    og_loc = "bn_BD" if is_bn else "en_US"
+    og_alt = "en_US" if is_bn else "bn_BD"
+    kw_str = _bn_kw if _bn_kw else page_keywords(fname, title)
+    robots_val = "noindex, follow" if (fname.startswith("resource-") or fname == "404.html") else "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    hreflang_tags = ""
+    if fname in MU.BN_PAGES:
+        hreflang_tags = (
+            f'\n<link rel="alternate" hreflang="en" href="{en_url}">'
+            f'\n<link rel="alternate" hreflang="bn-BD" href="{bn_url}">'
+            f'\n<link rel="alternate" hreflang="x-default" href="{en_url}">'
+        )
+    font_preload = '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/AnekBangla-bengali.woff2" crossorigin>' if is_bn else '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/DMSans-latin.woff2" crossorigin>'
+    ld_block = MU.build_json_ld(fname, title, desc, canon, is_bn=is_bn) if fname != "404.html" else ""
+    bn_intro = "<script>document.documentElement.lang='bn';try{localStorage.setItem('emon-lang','bn')}catch(e){}</script>" if is_bn else intro
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="{html_lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="keywords" content="{html.escape(page_keywords(fname, title), quote=True)}">
+<meta name="robots" content="{robots_val}">
+<meta name="keywords" content="{html.escape(kw_str, quote=True)}">
 <meta name="author" content="Md Abdullah Al Emon"><meta name="publisher" content="Md Abdullah Al Emon">
-<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="bn_BD">
-<link rel="canonical" href="{canon}">
+<meta property="og:locale" content="{og_loc}"><meta property="og:locale:alternate" content="{og_alt}">
+<link rel="canonical" href="{canon}">{hreflang_tags}
 <meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title, quote=True)}">
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="https://udcemon.me/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title, quote=True)}">
+<meta name="twitter:description" content="{html.escape(desc, quote=True)}">
+<meta name="twitter:image" content="https://udcemon.me/assets/og-image.jpg">
+<meta name="twitter:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <meta name="theme-color" content="#fff7ea">
 <meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="ard" type="application/json" href="/.well-known/ard.json">
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/DMSans-latin.woff2" crossorigin>
+{font_preload}
 {preload}<link rel="stylesheet" href="{css_url}">
-{intro}{LD if fname in ('index.html','about.html','contact.html','hire-me.html') else ''}
+{bn_intro}{ld_block}
 <script>(function(){{var u="{lang_url}";function load(){{var s=document.createElement("script");s.src=u;s.onload=function(){{if(document.documentElement.lang==="bn"&&window.__I18N)window.__I18N.apply(true)}};document.head.appendChild(s)}}
 try{{if(localStorage.getItem("emon-lang")==="bn"){{document.write('<script src="'+u+'"><\/script>')}}else{{var done=false;function once(){{if(done)return;done=true;load()}}document.addEventListener("pointerdown",once,{{once:true,passive:true}});document.addEventListener("keydown",once,{{once:true}})}}}}catch(e){{load()}}}})();</script><script defer src="{init_url}"></script><script defer src="{router_url}"></script>
 </head><body class="{html.escape(cls, quote=True)}">{body}</body></html>
@@ -1389,12 +1432,38 @@ for f in os.listdir(SITE):
     if f.endswith(".html"):
         os.remove(os.path.join(SITE, f))
 total = 0
+written_en = []
+bn_body_sources = {}
 for fname, p in PAGES.items():
+    slug = fname[:-5]
+    if slug in MU.REMOVED_SLUGS:
+        continue
     title, cls, shell_idx, desc, main = p[0], p[1], p[2], p[3], p[4]
     out = page_html(fname, title, cls, shell_idx, desc, main)
     open(os.path.join(SITE, fname), "w", encoding="utf-8").write(out)
+    written_en.append(fname)
     total += len(out.encode())
-print(f"wrote {len(PAGES)} pages, total {total} bytes, index {os.path.getsize(os.path.join(SITE,'index.html'))}")
+    if fname in MU.BN_PAGES:
+        bm = re.search(r'<body[^>]*>(.*)</body>', out, re.S)
+        if bm:
+            bn_body_sources[fname] = bm.group(1)
+
+# Generate static crawlable Bangla /bn/ pages using repo's own lang_js dictionary
+BN_DIR = os.path.join(SITE, "bn")
+if os.path.exists(BN_DIR):
+    shutil.rmtree(BN_DIR)
+os.makedirs(BN_DIR, exist_ok=True)
+open("/tmp/udc-lang.js", "w", encoding="utf-8").write(lang_js)
+open("/tmp/udc-bn-in.json", "w", encoding="utf-8").write(json.dumps(bn_body_sources, ensure_ascii=False))
+subprocess.run(["node", os.path.join(ROOT, "tools", "bn_translate.js"), "/tmp/udc-lang.js", "/tmp/udc-bn-in.json", "/tmp/udc-bn-out.json"], check=True)
+bn_translated = json.load(open("/tmp/udc-bn-out.json", encoding="utf-8"))
+for fname, bn_body in bn_translated.items():
+    p = PAGES[fname]
+    title, cls, shell_idx, desc, main = p[0], p[1], p[2], p[3], p[4]
+    out_bn = page_html(fname, title, cls, shell_idx, desc, main, is_bn=True, pretranslated_body=bn_body)
+    open(os.path.join(BN_DIR, fname), "w", encoding="utf-8").write(out_bn)
+    total += len(out_bn.encode())
+print(f"wrote {len(written_en)} EN pages + {len(bn_translated)} BN pages, total {total} bytes, index {os.path.getsize(os.path.join(SITE,'index.html'))}")
 
 # UX-004: real 404 page (was soft-404: every unknown URL served the
 # homepage with status 200). Same shell/header/footer, bilingual,
@@ -1429,11 +1498,33 @@ _404 = _404.replace(
 open(os.path.join(SITE, "404.html"), "w", encoding="utf-8").write(_404)
 print("wrote 404.html", len(_404.encode()))
 
-# sitemap with real URLs
-urls = ["https://udcemon.me/"] + [f"https://udcemon.me/{f[:-5]}" for f in sorted(PAGES) if f != "index.html"]
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
-     "\n".join(f"<url><loc>{u}</loc></url>" for u in urls) + "\n</urlset>\n"
-open(os.path.join(SITE, "sitemap.xml"), "w").write(sm)
+# Clean sitemap.xml with lastmod, hreflang alternates, excluding thin resource-* stubs & removed private pages
+sm_entries = []
+for f in sorted(written_en):
+    if f.startswith("resource-"):
+        continue
+    en_u = "https://udcemon.me/" if f == "index.html" else f"https://udcemon.me/{f[:-5]}"
+    if f in MU.BN_PAGES:
+        bn_u = "https://udcemon.me/bn/" if f == "index.html" else f"https://udcemon.me/bn/{f[:-5]}"
+        links = (
+            f'\n  <xhtml:link rel="alternate" hreflang="en" href="{en_u}"/>'
+            f'\n  <xhtml:link rel="alternate" hreflang="bn-BD" href="{bn_u}"/>'
+            f'\n  <xhtml:link rel="alternate" hreflang="x-default" href="{en_u}"/>'
+        )
+        sm_entries.append(f"<url><loc>{en_u}</loc><lastmod>{MU.LASTMOD}</lastmod>{links}\n</url>")
+        sm_entries.append(f"<url><loc>{bn_u}</loc><lastmod>{MU.LASTMOD}</lastmod>{links}\n</url>")
+    else:
+        sm_entries.append(f"<url><loc>{en_u}</loc><lastmod>{MU.LASTMOD}</lastmod></url>")
+
+sm = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+    'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    + "\n".join(sm_entries)
+    + "\n</urlset>\n"
+)
+open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8").write(sm)
+print(f"wrote sitemap.xml with {len(sm_entries)} high-value URLs")
 
 open(os.path.join(SITE, "_headers"), "w").write("""/*
   X-Robots-Tag: index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1
@@ -1444,7 +1535,17 @@ open(os.path.join(SITE, "_headers"), "w").write("""/*
 """)
 # UX-004: unknown URLs get the real 404 page + status, not soft-404.
 # All 334 sitemap pages are real HTML files, so no SPA fallback needed.
-open(os.path.join(SITE, "_redirects"), "w").write("/* /404.html 404\n")
+_redir_lines = [
+    "/project-private-br-dataset /projects 301",
+    "/project-arif-vai-account-report /projects 301",
+    "/project-unpaid-amount-script /projects 301",
+    "/project-homepage-redesign-preview /projects 301",
+    "/project-this-portfolio-preview /projects 301",
+    "/experience-dataset-maintainer-private-br-dataset /experience 301",
+    "/bn /bn/ 301",
+    "/* /404.html 404",
+]
+open(os.path.join(SITE, "_redirects"), "w", encoding="utf-8").write("\n".join(_redir_lines) + "\n")
 # ARD manifest (Agentic Browsing check): empty entries[] fails validation;
 # each entry needs domain-anchored urn:air id, one delivery mode (url),
 # and 2-5 representativeQueries.
@@ -1476,9 +1577,16 @@ _ard = {
     ],
 }
 open(os.path.join(SITE, ".well-known", "ard.json"), "w").write(json.dumps(_ard, indent=2) + "\n")
-open(os.path.join(SITE, "robots.txt"), "w").write(
-    "User-agent: *\nAllow: /\n"
-    "Sitemap: https://udcemon.me/sitemap.xml\n")
+open(os.path.join(SITE, "robots.txt"), "w", encoding="utf-8").write(
+    "User-agent: *\nAllow: /\n\n"
+    "User-agent: Googlebot\nAllow: /\n\n"
+    "User-agent: Bingbot\nAllow: /\n\n"
+    "User-agent: OAI-SearchBot\nAllow: /\n\n"
+    "User-agent: GPTBot\nAllow: /\n\n"
+    "User-agent: ClaudeBot\nAllow: /\n\n"
+    "User-agent: PerplexityBot\nAllow: /\n\n"
+    "Sitemap: https://udcemon.me/sitemap.xml\n"
+)
 # NOTE: no Agentmap line in robots.txt — Lighthouse SEO robots-txt audit
 # flags it as an unknown directive; ARD discovery is via <link rel="ard">
 # in every head + Link header in _headers instead.
@@ -1494,5 +1602,16 @@ if os.path.exists(_llms_path):
             "- Facebook: https://www.facebook.com/emon.baluahaat\n",
             "- Facebook: https://www.facebook.com/emon.baluahaat\n"
             f"- LinkedIn: {LINKEDIN_URL}\n", 1)
+    if "https://udcemon.me/bn/" not in _llms:
+        _llms += (
+            "\n## Bangla Pages (বাংলা সংস্করণ)\n\n"
+            "- [হোম (Bangla Home)](https://udcemon.me/bn/)\n"
+            "- [প্রজেক্টসমূহ (Bangla Projects)](https://udcemon.me/bn/projects)\n"
+            "- [সার্ভিসসমূহ (Bangla Services)](https://udcemon.me/bn/services)\n"
+            "- [Repdoc (বাংলা প্রত্যয়ন ও ডকুমেন্ট প্ল্যাটফর্ম)](https://udcemon.me/bn/project-repdoc)\n"
+            "- [BDRIS Tools (জন্ম নিবন্ধন সহায়ক টুলস)](https://udcemon.me/bn/project-bdris-tools)\n"
+            "- [১-অন-১ পরামর্শ (Bangla Consultation)](https://udcemon.me/bn/consultation)\n"
+            "- [যোগাযোগ (WhatsApp 01336710020)](https://udcemon.me/bn/contact)\n"
+        )
     open(_llms_path, "w", encoding="utf-8").write(_llms)
 print("done")

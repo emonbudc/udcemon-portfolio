@@ -36,3 +36,13 @@ PHP, vanilla JavaScript, CSS, Kotlin, Android, Chrome extensions, AI-agent workf
 - [Blog](https://udcemon.me/blog)
 - [Contact](https://udcemon.me/contact)
 - [Hire Me](https://udcemon.me/hire-me)
+
+## Bangla Pages (বাংলা সংস্করণ)
+
+- [হোম (Bangla Home)](https://udcemon.me/bn/)
+- [প্রজেক্টসমূহ (Bangla Projects)](https://udcemon.me/bn/projects)
+- [সার্ভিসসমূহ (Bangla Services)](https://udcemon.me/bn/services)
+- [Repdoc (বাংলা প্রত্যয়ন ও ডকুমেন্ট প্ল্যাটফর্ম)](https://udcemon.me/bn/project-repdoc)
+- [BDRIS Tools (জন্ম নিবন্ধন সহায়ক টুলস)](https://udcemon.me/bn/project-bdris-tools)
+- [১-অন-১ পরামর্শ (Bangla Consultation)](https://udcemon.me/bn/consultation)
+- [যোগাযোগ (WhatsApp 01336710020)](https://udcemon.me/bn/contact)

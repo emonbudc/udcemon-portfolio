@@ -1,0 +1,1008 @@
+#!/usr/bin/env python3
+"""P0/P1/P2 SEO/GEO, conversion, curation, and HyperOS 4 + iOS UI/UX upgrades for udcemon.me."""
+import html as _html
+import json
+import re
+
+SITE_ORIGIN = "https://udcemon.me"
+LASTMOD = "2026-12-29"
+CONTACT_EMAIL = "emonbaluahat@gmail.com"
+WHATSAPP_URL = "https://wa.me/8801336710020"
+WHATSAPP_NUM = "01336710020"
+LINKEDIN_URL = "https://www.linkedin.com/in/emon-repdoc"
+
+# Private, client-specific, or WIP/preview pages removed from public index & redirected
+REMOVED_SLUGS = {
+    "project-private-br-dataset",
+    "project-arif-vai-account-report",
+    "project-unpaid-amount-script",
+    "project-homepage-redesign-preview",
+    "project-this-portfolio-preview",
+    "experience-dataset-maintainer-private-br-dataset",
+}
+
+FLAGSHIP_SLUGS = [
+    "project-repdoc",
+    "project-bdris-tools",
+    "project-vidgrab",
+    "project-bdris-pdf-download",
+    "project-pocketserver",
+    "project-design-skill",
+]
+
+OPERATOR_TOOL_SLUGS = {
+    "project-birth-book-converter",
+    "project-birth-correction-form-tool",
+    "project-birth-registration-form-tool",
+    "project-death-registration-form-tool",
+    "project-prottoyon-collection",
+    "project-smart-nid-tool",
+    "project-voter-list-converter",
+    "project-office-files-library",
+    "project-pdf-tools",
+    "project-cv-maker",
+    "project-operator-support-desk",
+    "project-saved-drafts-system",
+    "project-template-showcase",
+    "project-extension-dashboard",
+    "project-extension-print-download",
+    "project-draft-relay-link",
+    "project-temp-mail-tool",
+}
+
+PROJ_LOGOS = {
+    "project-repdoc": ("/assets/img/logo-repdoc.webp", "Repdoc logo"),
+    "project-vidgrab": ("/assets/img/logo-vidgrab.webp", "VidGrab logo"),
+    "project-bdris-pdf-download": ("/assets/img/logo-bdris-pdf.webp", "BDRIS PDF Download logo"),
+}
+
+# Upgraded EN SEO titles & descriptions blending personal brand + Bangladesh problem-intent
+EN_SEO_OVERRIDES = {
+    "index.html": (
+        "Md Abdullah Al Emon — UDC & BDRIS Tools, Repdoc & Web/Android Developer (Bogura, Bangladesh)",
+        "Founder of Repdoc & BDRIS Tools in Bogura, Bangladesh. Field-tested Union Parishad & UDC software, Bangla prottoyon templates, birth registration helpers, and Android apps.",
+    ),
+    "projects.html": (
+        "Projects — Repdoc, BDRIS Tools, VidGrab & UDC Software | Md Abdullah Al Emon",
+        "Curated flagship products and Union Parishad / UDC operator tools built by Md Abdullah Al Emon in Bogura, Bangladesh — including Repdoc, BDRIS Tools, VidGrab, and Chrome extensions.",
+    ),
+    "services.html": (
+        "Web, Android & UDC/BDRIS Software Services in Bangladesh — Md Abdullah Al Emon",
+        "Field-tested web tools, BDRIS application helpers, Bangla prottoyon template systems, Android apps, and Chrome extensions for Union Parishad, UDC, and computer-shop operators in Bangladesh.",
+    ),
+    "project-repdoc.html": (
+        "Repdoc — Bangla Prottoyon, Document Templates & UDC Operator Platform | Md Abdullah Al Emon",
+        "Repdoc (repdoc.xyz) is a Bangla document-template, prottoyon (certificate), and operator tool platform built for Union Parishad, UDC, and computer-shop desks across Bangladesh.",
+    ),
+    "project-bdris-tools.html": (
+        "BDRIS Tools — Birth, Death & Correction Application Helpers for Operators | Md Abdullah Al Emon",
+        "BDRIS Tools (tools.repdoc.xyz) helps Union Parishad, UDC, and computer-shop operators in Bangladesh prepare birth registration, death registration, and correction forms faster.",
+    ),
+    "project-vidgrab.html": (
+        "VidGrab — Android Video & Audio Downloader App (Kotlin) | Md Abdullah Al Emon",
+        "VidGrab is an open-source Kotlin Android browser and media downloader app built by Md Abdullah Al Emon with download management, shields, and extension support.",
+    ),
+    "project-bdris-pdf-download.html": (
+        "BDRIS PDF Download — Chrome Extension for BDRIS Operators | Md Abdullah Al Emon",
+        "Chrome extension built for Union Parishad and UDC operators in Bangladesh to streamline printing and PDF saving workflows on the BDRIS portal.",
+    ),
+    "consultation.html": (
+        "1-on-1 Bangla Consultation — BDRIS Tools, UDC Desk Setup & Web/Android | Md Abdullah Al Emon",
+        "Book a plain-Bangla 1-on-1 desk consultation on BDRIS Tools setup, UDC operator workflows, Bangla SEO, hosting, or Android app ideas via WhatsApp.",
+    ),
+    "hire-me.html": (
+        "Hire Md Abdullah Al Emon — PHP, JavaScript, Kotlin & AI Workflow Developer (Bangladesh)",
+        "Hire a Bogura-based web and Android developer experienced in PHP, vanilla JS, Kotlin, Chrome extensions, and practical Bangla operator software.",
+    ),
+}
+
+# 24 dedicated crawlable Bangla (/bn/) pages targeting Bangla + Banglish + English intent
+BN_PAGES = {
+    "index.html": (
+        "মোঃ আব্দুল্লাহ আল ইমন — UDC ও BDRIS Tools, Repdoc, ওয়েব ও অ্যান্ড্রয়েড ডেভেলপার (বগুড়া)",
+        "বগুড়ার বালুয়া ইউনিয়ন পরিষদ থেকে Repdoc ও BDRIS Tools-এর প্রতিষ্ঠাতা। ইউনিয়ন পরিষদ ও UDC অপারেটরদের জন্য বাংলা প্রত্যয়ন পত্র, জন্ম নিবন্ধন সহায়ক টুলস ও অ্যান্ড্রয়েড অ্যাপ।",
+        "মোঃ আব্দুল্লাহ আল ইমন, UDC Emon, Repdoc, BDRIS Tools, জন্ম নিবন্ধন যাচাই টুলস, প্রত্যয়ন পত্র, ইউনিয়ন ডিজিটাল সেন্টার সফটওয়্যার, ওয়েব ডেভেলপার বগুড়া",
+    ),
+    "projects.html": (
+        "প্রজেক্টসমূহ — Repdoc, BDRIS Tools, VidGrab ও UDC সফটওয়্যার | মোঃ আব্দুল্লাহ আল ইমন",
+        "ইউনিয়ন পরিষদ, UDC এবং কম্পিউটার দোকানের অপারেটরদের দৈনন্দিন কাজের জন্য তৈরি Repdoc, BDRIS Tools, VidGrab এবং বাংলা ডেস্ক টুলস।",
+        "Repdoc, BDRIS Tools, VidGrab, BDRIS PDF Download, UDC সফটওয়্যার, জন্ম নিবন্ধন ফর্ম টুল, প্রত্যয়ন কালেকশন",
+    ),
+    "services.html": (
+        "সার্ভিসসমূহ — UDC ও BDRIS সফটওয়্যার, ওয়েব ও অ্যান্ড্রয়েড ডেভেলপমেন্ট | মোঃ আব্দুল্লাহ আল ইমন",
+        "বাংলাদেশে ইউনিয়ন পরিষদ, UDC ও কম্পিউটার দোকানের জন্য BDRIS টুলস, বাংলা প্রত্যয়ন টেমপ্লেট, PHP ওয়েব অ্যাপ, অ্যান্ড্রয়েড অ্যাপ ও ক্রোম এক্সটেনশন সার্ভিস।",
+        "UDC সফটওয়্যার বাংলাদেশ, BDRIS টুলস সেটআপ, প্রত্যয়ন টেমপ্লেট মেকার, বাংলা ওয়েবসাইট ডেভেলপার, ওয়েব ডেভেলপার বগুড়া",
+    ),
+    "about.html": (
+        "আমার সম্পর্কে — মোঃ আব্দুল্লাহ আল ইমন (UDC Emon) | বগুড়া, বাংলাদেশ",
+        "বগুড়ার সোনাতলা উপজেলার বালুয়া ইউনিয়ন পরিষদের অফিস স্টাফ এবং Repdoc ও BDRIS Tools-এর প্রতিষ্ঠাতা মোঃ আব্দুল্লাহ আল ইমনের পরিচিতি।",
+        "মোঃ আব্দুল্লাহ আল ইমন, বালুয়া ইউনিয়ন পরিষদ, সোনাতলা বগুড়া, Repdoc প্রতিষ্ঠাতা, UDC উদ্যোক্তা",
+    ),
+    "contact.html": (
+        "যোগাযোগ — হোয়াটসঅ্যাপ ও ইমেইল | মোঃ আব্দুল্লাহ আল ইমন (বগুড়া)",
+        "Repdoc, BDRIS Tools, UDC সফটওয়্যার বা ওয়েব/অ্যান্ড্রয়েড প্রজেক্টের জন্য হোয়াটসঅ্যাপ (01336710020) অথবা ইমেইলে সরাসরি যোগাযোগ করুন।",
+        "মোঃ আব্দুল্লাহ আল ইমন যোগাযোগ, Repdoc হোয়াটসঅ্যাপ সাপোর্ট, BDRIS Tools সাপোর্ট, বগুড়া ডেভেলপার",
+    ),
+    "hire-me.html": (
+        "কাজের জন্য হায়ার করুন — PHP, JavaScript, Kotlin ও AI ওয়ার্কফ্লো ডেভেলপার | ইমন",
+        "প্রোডাক্ট বিল্ড, অ্যান্ড্রয়েড অ্যাপ, ক্রোম এক্সটেনশন ও বাংলা অপারেটর সফটওয়্যার তৈরির জন্য মোঃ আব্দুল্লাহ আল ইমনকে হায়ার করুন।",
+        "PHP ডেভেলপার বাংলাদেশ, অ্যান্ড্রয়েড অ্যাপ ডেভেলপার বগুড়া, ক্রোম এক্সটেনশন ডেভেলপার, ওয়েব ডেভেলপার হায়ার",
+    ),
+    "consultation.html": (
+        "১-অন-১ পরামর্শ — BDRIS Tools সেটআপ, UDC ডেস্ক সিস্টেম ও বাংলা SEO | মোঃ আব্দুল্লাহ আল ইমন",
+        "সহজ বাংলায় ১-অন-১ পরামর্শ: BDRIS Tools সেটআপ, অপারেটর ডেস্ক সিস্টেম, ডকুমেন্ট প্রিন্ট, বাংলা SEO ও হোস্টিং সহায়তা।",
+        "BDRIS Tools সেটআপ, UDC ডেস্ক পরামর্শ, বাংলা SEO পরামর্শ, অপারেটর ট্রেনিং বাংলাদেশ",
+    ),
+    "tools.html": (
+        "ফ্রি অনলাইন টুলস — জন্ম নিবন্ধন ফি, বয়স, জমি পরিমাপ ও UDC ক্যালকুলেটর | ইমন",
+        "বাংলাদেশের নাগরিক ও UDC অপারেটরদের জন্য ফ্রি অনলাইন টুলস: জন্ম নিবন্ধন ফি ক্যালকুলেটর, বয়স ক্যালকুলেটর, NID বয়স যাচাই, জমি পরিমাপ ও হোয়াটসঅ্যাপ লিংক মেকার।",
+        "জন্ম নিবন্ধন ফি ক্যালকুলেটর, বয়স ক্যালকুলেটর, জমি পরিমাপ ক্যালকুলেটর, NID বয়স চেকার, UDC ফ্রি টুলস",
+    ),
+    "blog.html": (
+        "বাংলা ব্লগ ও গাইড — BDRIS, জন্ম নিবন্ধন, UDC ও ওয়েব ডেভেলপমেন্ট | মোঃ আব্দুল্লাহ আল ইমন",
+        "জন্ম নিবন্ধন, BDRIS অপারেটর টিপস, ইউনিয়ন পরিষদ ডকুমেন্টেশন এবং ওয়েব ডেভেলপমেন্ট নিয়ে বাস্তব অভিজ্ঞতাভিত্তিক বাংলা গাইড।",
+        "জন্ম নিবন্ধন গাইড, BDRIS ব্লগ, UDC টিপস, বাংলা টেক ব্লগ, Repdoc ব্লগ",
+    ),
+    "project-repdoc.html": (
+        "Repdoc — বাংলা প্রত্যয়ন পত্র, ডকুমেন্ট টেমপ্লেট ও UDC অপারেটর প্ল্যাটফর্ম",
+        "Repdoc (repdoc.xyz) হলো বাংলাদেশের ইউনিয়ন পরিষদ, UDC ও কম্পিউটার দোকানের অপারেটরদের জন্য তৈরি বাংলা প্রত্যয়ন পত্র ও ডকুমেন্ট টেমপ্লেট প্ল্যাটফর্ম।",
+        "Repdoc, বাংলা প্রত্যয়ন পত্র, জাতীয়তা সনদ টেমপ্লেট, UDC ডকুমেন্ট সফটওয়্যার, ইউনিয়ন পরিষদ প্রত্যয়ন",
+    ),
+    "project-bdris-tools.html": (
+        "BDRIS Tools — জন্ম নিবন্ধন, মৃত্যু নিবন্ধন ও সংশোধন আবেদন সহায়ক টুলস",
+        "BDRIS Tools (tools.repdoc.xyz) ব্যবহার করে ইউনিয়ন পরিষদ ও UDC অপারেটররা দ্রুত ও নির্ভুলভাবে জন্ম-মৃত্যু নিবন্ধন ও সংশোধনের আবেদন প্রস্তুত করতে পারেন।",
+        "BDRIS Tools, জন্ম নিবন্ধন আবেদন টুলস, জন্ম নিবন্ধন সংশোধন, মৃত্যু নিবন্ধন ফর্ম, UDC অপারেটর টুলস",
+    ),
+    "project-vidgrab.html": (
+        "VidGrab — অ্যান্ড্রয়েড ভিডিও ও অডিও ডাউনলোডার অ্যাপ (Kotlin) | ইমন",
+        "Kotlin-এ তৈরি ওপেন-সোর্স অ্যান্ড্রয়েড ব্রাউজার ও মিডিয়া ডাউনলোডার অ্যাপ VidGrab — ডাউনলোড ম্যানেজার ও শিল্ডস সুবিধাসহ।",
+        "VidGrab, অ্যান্ড্রয়েড ভিডিও ডাউনলোডার, Kotlin Android অ্যাপ, ওপেন সোর্স অ্যান্ড্রয়েড অ্যাপ বাংলাদেশ",
+    ),
+    "project-bdris-pdf-download.html": (
+        "BDRIS PDF Download — BDRIS পোর্টালের জন্য ক্রোম এক্সটেনশন | ইমন",
+        "BDRIS ওয়েবসাইট থেকে দ্রুত PDF সেভ ও প্রিন্ট করার জন্য ইউনিয়ন পরিষদ ও UDC অপারেটরদের উপযোগী ক্রোম এক্সটেনশন।",
+        "BDRIS PDF Download, BDRIS ক্রোম এক্সটেনশন, জন্ম নিবন্ধন PDF ডাউনলোড, UDC ব্রাউজার এক্সটেনশন",
+    ),
+    "project-pocketserver.html": (
+        "PocketServer — লাইটওয়েট লোকাল সার্ভার প্রজেক্ট | মোঃ আব্দুল্লাহ আল ইমন",
+        "অপারেটর ও ডেভেলপারদের কাজের জন্য তৈরি হালকা ও নির্ভরযোগ্য সার্ভার ইউটিলিটি PocketServer।",
+        "PocketServer, লোকাল সার্ভার টুল, ডেভেলপার ইউটিলিটি, মোঃ আব্দুল্লাহ আল ইমন",
+    ),
+    "project-design-skill.html": (
+        "Design Skill — AI ডিজাইন ও UI ওয়ার্কফ্লো সিস্টেম | মোঃ আব্দুল্লাহ আল ইমন",
+        "দ্রুত ও মানসম্মত ওয়েব ইন্টারফেস তৈরির জন্য তৈরি AI এজেন্ট ডিজাইন স্কিল ও গাইডলাইন লাইব্রেরি।",
+        "Design Skill, AI ডিজাইন ওয়ার্কফ্লো, UI সিস্টেম, মোঃ আব্দুল্লাহ আল ইমন",
+    ),
+    "service-bdris-application-tools.html": (
+        "BDRIS আবেদন ও জন্ম নিবন্ধন টুলস সার্ভিস — বাংলাদেশ | মোঃ আব্দুল্লাহ আল ইমন",
+        "ইউনিয়ন পরিষদ, UDC ও কম্পিউটার দোকানের জন্য BDRIS জন্ম-মৃত্যু নিবন্ধন ও সংশোধন আবেদন প্রস্তুতির কাস্টম টুলস ও সেটআপ।",
+        "BDRIS আবেদন টুলস, জন্ম নিবন্ধন সফটওয়্যার বাংলাদেশ, UDC টুলস, everify bdris সহায়ক",
+    ),
+    "service-bdris-tools-for-operators.html": (
+        "অপারেটরদের জন্য BDRIS Tools সেটআপ ও সাপোর্ট — বাংলাদেশ | ইমন",
+        "দৈনিক জন্ম নিবন্ধন ও সংশোধনের কাজ দ্রুত করতে UDC ও কম্পিউটার শপ অপারেটরদের জন্য BDRIS Tools সাপোর্ট।",
+        "BDRIS Tools অপারেটর, জন্ম নিবন্ধন অপারেটর টুলস, UDC সাপোর্ট বাংলাদেশ",
+    ),
+    "service-birth-registration-software-help.html": (
+        "জন্ম নিবন্ধন সফটওয়্যার ও ফর্ম অটোমেশন সহায়তা — বাংলাদেশ | ইমন",
+        "জন্ম নিবন্ধন ফর্ম পূরণ, প্রিন্ট ও ডকুমেন্ট প্রস্তুতির কাজ সহজ করতে বাস্তবভিত্তিক সফটওয়্যার সহায়তা।",
+        "জন্ম নিবন্ধন সফটওয়্যার, জন্ম নিবন্ধন যাচাই ও প্রিন্ট, UDC অপারেটর সহায়তা",
+    ),
+    "service-prottoyon-template-maker.html": (
+        "বাংলা প্রত্যয়ন পত্র টেমপ্লেট মেকার — জাতীয়তা, ওয়ারিশ ও ভোটার প্রত্যয়ন | ইমন",
+        "ইউনিয়ন পরিষদ ও UDC-র জন্য জাতীয়তা সনদ, নতুন ভোটার প্রত্যয়ন, পুনঃবিবাহ না হওয়া সনদ ও অন্যান্য বাংলা প্রত্যয়ন টেমপ্লেট।",
+        "প্রত্যয়ন পত্র টেমপ্লেট, জাতীয়তা সনদ, নতুন ভোটার প্রত্যয়ন, পুনঃবিবাহ না হওয়া সনদ, ইউনিয়ন পরিষদ প্রত্যয়ন",
+    ),
+    "service-udc-software-in-bangladesh.html": (
+        "বাংলাদেশে UDC সফটওয়্যার ও ইউনিয়ন ডিজিটাল সেন্টার টুলস | মোঃ আব্দুল্লাহ আল ইমন",
+        "বাংলাদেশের ইউনিয়ন ডিজিটাল সেন্টার (UDC) উদ্যোক্তাদের জন্য পরীক্ষিত বাংলা ডকুমেন্ট, প্রত্যয়ন ও BDRIS ডেস্ক সফটওয়্যার।",
+        "UDC সফটওয়্যার বাংলাদেশ, ইউনিয়ন ডিজিটাল সেন্টার সফটওয়্যার, UDC উদ্যোক্তা টুলস",
+    ),
+    "service-union-parishad-software.html": (
+        "ইউনিয়ন পরিষদ সফটওয়্যার ও ডেস্ক অটোমেশন — বাংলাদেশ | ইমন",
+        "ইউনিয়ন পরিষদ অফিসের দৈনন্দিন প্রত্যয়ন, ফর্ম ও ডকুমেন্ট প্রিন্টের জন্য দ্রুত ও সহজ বাংলা সফটওয়্যার।",
+        "ইউনিয়ন পরিষদ সফটওয়্যার, ইউপি অফিস টুলস, বাংলা প্রত্যয়ন সফটওয়্যার বাংলাদেশ",
+    ),
+    "service-web-developer-in-bogura.html": (
+        "বগুড়ায় ওয়েব ডেভেলপার — PHP, JavaScript ও বাংলা ওয়েবসাইট | মোঃ আব্দুল্লাহ আল ইমন",
+        "বগুড়া ও বাংলাদেশের ব্যবসা, প্রতিষ্ঠান ও অপারেটরদের জন্য দ্রুতগতির PHP, JavaScript ও মোবাইল-ফ্রেন্ডলি বাংলা ওয়েবসাইট ডেভেলপমেন্ট।",
+        "ওয়েব ডেভেলপার বগুড়া, web developer in Bogura, PHP ডেভেলপার বগুড়া, বাংলা ওয়েবসাইট ডিজাইন",
+    ),
+    "service-bangla-website-developer.html": (
+        "বাংলা ওয়েবসাইট ডেভেলপার — SEO ফ্রেন্ডলি বাংলা ওয়েব অ্যাপ | মোঃ আব্দুল্লাহ আল ইমন",
+        "বাংলা ফন্ট, মোবাইল স্পিড ও বাংলা SEO মাথায় রেখে তৈরি কাস্টম বাংলা ওয়েবসাইট ও ওয়েব অ্যাপ্লিকেশন।",
+        "বাংলা ওয়েবসাইট ডেভেলপার, Bangla website developer Bangladesh, বাংলা SEO ওয়েবসাইট",
+    ),
+    "service-android-app-developer-in-bogura.html": (
+        "বগুড়ায় অ্যান্ড্রয়েড অ্যাপ ডেভেলপার (Kotlin) | মোঃ আব্দুল্লাহ আল ইমন",
+        "হালকা, দ্রুত ও কম ডেটায় চলার উপযোগী Kotlin অ্যান্ড্রয়েড অ্যাপ ডেভেলপমেন্ট — বগুড়া, বাংলাদেশ।",
+        "অ্যান্ড্রয়েড অ্যাপ ডেভেলপার বগুড়া, Android app developer Bogura, Kotlin ডেভেলপার বাংলাদেশ",
+    ),
+}
+
+# Verified case study enrichments (strictly grounded in repo facts — zero fabricated metrics/testimonials)
+CASE_STUDIES = {
+    "project-repdoc.html": {
+        "logo": ("/assets/img/logo-repdoc.webp", "Repdoc logo"),
+        "extra_meta": ("Audience", "Union Parishad, UDC & Computer-Shop Operators"),
+        "app_category": "BusinessApplication",
+        "os": "Web",
+        "live_url": "https://repdoc.xyz",
+        "sections_html": (
+            '<div class="case-grid">'
+            '<div class="case-box"><h2>Problem Solved</h2>'
+            '<p>Union Parishad desks, UDC entrepreneurs, and computer shops across Bangladesh repeatedly re-type Bangla certificates (<em>prottoyon</em>), citizenship certificates, and citizen forms in Word — leading to slow queues and formatting errors.</p></div>'
+            '<div class="case-box"><h2>How Operators Use It</h2>'
+            '<p>Operators open Repdoc in any browser, choose a standardized Bangla document or <em>prottoyon</em> template, enter citizen details once, and generate print-ready A4 output tuned for modest office PCs and mobile connections.</p></div>'
+            '<div class="case-box"><h2>Verified Scope</h2>'
+            '<ul><li>Founded 23 January 2024 in Baluahat, Sonatola, Bogura</li>'
+            '<li>Used by 97 Union Parishad and UDC operators (as of December 2026)</li>'
+            '<li>Built with lightweight PHP and vanilla JavaScript for low-bandwidth reliability</li>'
+            '<li>Direct Bangla operator support via WhatsApp (01336710020) and Facebook</li></ul></div>'
+            '</div>'
+        ),
+    },
+    "project-bdris-tools.html": {
+        "logo": None,
+        "extra_meta": ("Audience", "BDRIS & UDC Desk Operators"),
+        "app_category": "UtilitiesApplication",
+        "os": "Web",
+        "live_url": "https://tools.repdoc.xyz",
+        "sections_html": (
+            '<div class="case-grid">'
+            '<div class="case-box"><h2>Problem Solved</h2>'
+            '<p>Preparing birth registration, death registration, and correction applications for the official BDRIS workflow involves strict date formats, 17-digit BRN checks, and repeated bilingual data entry.</p></div>'
+            '<div class="case-box"><h2>How Operators Use It</h2>'
+            '<p>Operators use BDRIS Tools to prepare, validate, and organize application drafts before submitting them to the official portal, cutting down typos and counter wait times.</p></div>'
+            '<div class="case-box"><h2>Verified Scope</h2>'
+            '<ul><li>Part of the Repdoc operator ecosystem at tools.repdoc.xyz</li>'
+            '<li>Covers birth registration, death registration, and correction preparation</li>'
+            '<li>Designed around real Union Parishad desk workflows in Bangladesh</li></ul></div>'
+            '</div>'
+        ),
+    },
+    "project-vidgrab.html": {
+        "logo": ("/assets/img/logo-vidgrab.webp", "VidGrab logo"),
+        "extra_meta": ("Platform", "Android (Kotlin)"),
+        "app_category": "MultimediaApplication",
+        "os": "Android",
+        "live_url": "https://github.com/emonbudc/VidGrab",
+        "sections_html": (
+            '<div class="case-grid">'
+            '<div class="case-box"><h2>Problem Solved</h2>'
+            '<p>Many Android media downloader apps are bloated with ads, unreliable on slower mobile networks, or lack clean download queue management.</p></div>'
+            '<div class="case-box"><h2>How Operators Use It</h2>'
+            '<p>VidGrab combines a clean Kotlin Android browser with built-in shields, extension support, and a dedicated download manager for video and audio saving.</p></div>'
+            '<div class="case-box"><h2>Verified Scope</h2>'
+            '<ul><li>Open-source Android application written in Kotlin</li>'
+            '<li>Publicly maintained on GitHub (github.com/emonbudc/VidGrab)</li>'
+            '<li>Modular architecture: Download Manager, Shields, and Extension Support</li></ul></div>'
+            '</div>'
+        ),
+    },
+    "project-bdris-pdf-download.html": {
+        "logo": ("/assets/img/logo-bdris-pdf.webp", "BDRIS PDF Download logo"),
+        "extra_meta": ("Platform", "Google Chrome Extension"),
+        "app_category": "BrowserApplication",
+        "os": "Chrome",
+        "live_url": "https://tools.repdoc.xyz",
+        "sections_html": (
+            '<div class="case-grid">'
+            '<div class="case-box"><h2>Problem Solved</h2>'
+            '<p>Operators handling dozens of BDRIS printouts daily lose time manually adjusting browser print dialogs and saving PDF copies one by one.</p></div>'
+            '<div class="case-box"><h2>How Operators Use It</h2>'
+            '<p>Installed directly in Chrome, the extension streamlines print and PDF download steps right inside the operator’s existing BDRIS browser session.</p></div>'
+            '<div class="case-box"><h2>Verified Scope</h2>'
+            '<ul><li>Built with Chrome Extension APIs and vanilla JavaScript</li>'
+            '<li>Tested directly at Balua Union Parishad and partner UDC desks</li></ul></div>'
+            '</div>'
+        ),
+    },
+}
+
+# About page FIND ME ONLINE explicit labels (fixes unlabeled icons + removes self-link duplicate)
+ABOUT_SOCIAL_LABELS = {
+    "https://github.com/emonbudc": ("GitHub Profile", "GitHub"),
+    "https://www.facebook.com/emon.baluahaat": ("Personal Facebook Profile", "Facebook"),
+    "https://www.linkedin.com/in/emon-repdoc": ("LinkedIn Profile", "LinkedIn"),
+    "https://www.facebook.com/Repdocbdofficial": ("Repdoc Official Facebook Page", "Repdoc FB"),
+    "https://repdoc.xyz": ("Repdoc Platform", "Repdoc"),
+    "https://tools.repdoc.xyz": ("BDRIS Tools", "BDRIS Tools"),
+    "mailto:emonbaluahat@gmail.com": ("Send Email", "Email"),
+    "https://wa.me/8801336710020": ("Message on WhatsApp", "WhatsApp"),
+    "https://github.com/emonbudc/VidGrab": ("VidGrab on GitHub", "VidGrab"),
+    "https://github.com/emonbudc/PocketServer": ("PocketServer on GitHub", "PocketServer"),
+    "https://github.com/emonbudc/design-skill": ("Design Skill on GitHub", "Design Skill"),
+    "/blog": ("Bangla Tech Blog", "Blog"),
+    "/tools": ("Free Operator Tools", "Tools"),
+    "/links": ("All Important Links", "All Links"),
+}
+
+
+def build_json_ld(fname, title, desc, canon, is_bn=False):
+    """Build rich Schema.org JSON-LD graph tailored to page type."""
+    slug = fname[:-5]
+    lang = "bn-BD" if is_bn else "en"
+    home_url = f"{SITE_ORIGIN}/bn/" if is_bn else f"{SITE_ORIGIN}/"
+    graph = []
+
+    person = {
+        "@type": "Person",
+        "@id": f"{SITE_ORIGIN}/#person",
+        "name": "Md Abdullah Al Emon",
+        "alternateName": [
+            "Emon",
+            "Imon",
+            "Md Abdullah Al Imon",
+            "UDC Emon",
+            "ইমন",
+            "মোঃ আব্দুল্লাহ আল ইমন",
+        ],
+        "url": f"{SITE_ORIGIN}/",
+        "image": f"{SITE_ORIGIN}/assets/og-image.jpg",
+        "jobTitle": "Web & Android Developer",
+        "email": f"mailto:{CONTACT_EMAIL}",
+        "telephone": "+8801336710020",
+        "description": (
+            "Md Abdullah Al Emon (Emon) is a web and Android developer from Baluahat, Sonatola, Bogura, Bangladesh, "
+            "and the founder of Repdoc (repdoc.xyz) and BDRIS Tools. He works at Balua Union Parishad and builds "
+            "practical Bangla tools for union parishad and UDC operators."
+        ),
+        "disambiguatingDescription": (
+            "The Md Abdullah Al Emon of Baluahat, Sonatola, Bogura — founder of Repdoc and BDRIS Tools, "
+            "Balua Union Parishad office staff, GitHub emonbudc, Facebook emon.baluahaat."
+        ),
+        "identifier": "emonbudc",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Baluahat, Sonatola, Bogura",
+            "addressRegion": "Bogura",
+            "addressCountry": "BD",
+        },
+        "homeLocation": {"@type": "Place", "name": "Baluahat, Sonatola, Bogura, Bangladesh"},
+        "worksFor": {
+            "@type": "Organization",
+            "name": "Balua Union Parishad",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Baluahat, Sonatola, Bogura",
+                "addressCountry": "BD",
+            },
+        },
+        "founderOf": [
+            {"@type": "Organization", "name": "Repdoc", "url": "https://repdoc.xyz"},
+            {"@type": "Organization", "name": "BDRIS Tools", "url": "https://tools.repdoc.xyz"},
+        ],
+        "knowsAbout": [
+            "Web development",
+            "Android development",
+            "PHP",
+            "JavaScript",
+            "Kotlin",
+            "Chrome extensions",
+            "Union parishad operator tools",
+            "BDRIS birth registration tools",
+            "Bangla prottoyon document templates",
+            "UDC services Bangladesh",
+        ],
+        "knowsLanguage": ["bn", "en"],
+        "sameAs": [
+            "https://github.com/emonbudc",
+            "https://www.facebook.com/emon.baluahaat",
+            "https://repdoc.xyz",
+            "https://www.facebook.com/Repdocbdofficial",
+            "https://www.instagram.com/repdocbdofficial",
+            LINKEDIN_URL,
+            "https://about.me/alemonbalua",
+        ],
+    }
+
+    website = {
+        "@type": "WebSite",
+        "@id": f"{SITE_ORIGIN}/#website",
+        "url": f"{SITE_ORIGIN}/",
+        "name": "Md Abdullah Al Emon",
+        "alternateName": ["Emon", "ইমন", "UDC Emon"],
+        "inLanguage": ["en", "bn-BD"],
+        "author": {"@id": f"{SITE_ORIGIN}/#person"},
+        "publisher": {"@id": f"{SITE_ORIGIN}/#person"},
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": f"{SITE_ORIGIN}/search?q={{search_term_string}}",
+            "query-input": "required name=search_term_string",
+        },
+    }
+
+    local_service = {
+        "@type": "ProfessionalService",
+        "@id": f"{SITE_ORIGIN}/#service",
+        "name": "Md Abdullah Al Emon — Web, Android & UDC/BDRIS Tools",
+        "url": home_url,
+        "image": f"{SITE_ORIGIN}/assets/og-image.jpg",
+        "telephone": "+8801336710020",
+        "email": CONTACT_EMAIL,
+        "areaServed": {"@type": "Country", "name": "Bangladesh"},
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Baluahat, Sonatola, Bogura",
+            "addressRegion": "Bogura",
+            "addressCountry": "BD",
+        },
+        "founder": {"@id": f"{SITE_ORIGIN}/#person"},
+        "availableLanguage": ["bn", "en"],
+    }
+
+    if fname in ("index.html", "about.html", "contact.html", "hire-me.html", "services.html", "consultation.html"):
+        graph.extend([person, website, local_service])
+        if fname == "index.html":
+            graph.append({
+                "@type": "ProfilePage",
+                "@id": f"{canon}#profilepage",
+                "url": canon,
+                "name": title,
+                "inLanguage": lang,
+                "mainEntity": {"@id": f"{SITE_ORIGIN}/#person"},
+                "isPartOf": {"@id": f"{SITE_ORIGIN}/#website"},
+            })
+
+    if fname in CASE_STUDIES:
+        cs = CASE_STUDIES[fname]
+        app_name = title.split("—")[0].strip()
+        graph.append({
+            "@type": "SoftwareApplication",
+            "name": app_name,
+            "description": desc,
+            "url": cs["live_url"],
+            "applicationCategory": cs["app_category"],
+            "operatingSystem": cs["os"],
+            "inLanguage": ["bn", "en"],
+            "author": {"@id": f"{SITE_ORIGIN}/#person"},
+        })
+
+    if fname.startswith("service-"):
+        graph.append({
+            "@type": "Service",
+            "name": title.split("—")[0].strip(),
+            "description": desc,
+            "url": canon,
+            "provider": {"@id": f"{SITE_ORIGIN}/#person"},
+            "areaServed": {"@type": "Country", "name": "Bangladesh"},
+            "availableLanguage": ["bn", "en"],
+        })
+
+    if fname != "index.html":
+        crumbs = [
+            {"@type": "ListItem", "position": 1, "name": "হোম" if is_bn else "Home", "item": home_url},
+        ]
+        if fname.startswith("project-"):
+            p_url = f"{SITE_ORIGIN}/bn/projects" if is_bn else f"{SITE_ORIGIN}/projects"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": "প্রজেক্ট" if is_bn else "Projects", "item": p_url})
+        elif fname.startswith("service-"):
+            s_url = f"{SITE_ORIGIN}/bn/services" if is_bn else f"{SITE_ORIGIN}/services"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": "সার্ভিস" if is_bn else "Services", "item": s_url})
+        elif fname.startswith("tool-"):
+            t_url = f"{SITE_ORIGIN}/bn/tools" if is_bn else f"{SITE_ORIGIN}/tools"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": "টুলস" if is_bn else "Tools", "item": t_url})
+        elif fname.startswith("blog-"):
+            b_url = f"{SITE_ORIGIN}/bn/blog" if is_bn else f"{SITE_ORIGIN}/blog"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": "ব্লগ" if is_bn else "Blog", "item": b_url})
+        crumbs.append({
+            "@type": "ListItem",
+            "position": len(crumbs) + 1,
+            "name": title.split("—")[0].strip(),
+            "item": canon,
+        })
+        graph.append({"@type": "BreadcrumbList", "itemListElement": crumbs})
+
+    if not graph:
+        return ""
+    payload = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
+def curate_projects_page(body):
+    """Curate /projects into Flagship Products, Operator Tools, and Platform Systems; remove private/WIP cards."""
+    m = re.search(r'(<section class="page-head">.*?</section>)\s*<section class="grid3">(.*?)</section>', body, re.S)
+    if not m:
+        return body
+    page_head, grid_inner = m.group(1), m.group(2)
+    cards = re.findall(r'<article class="card proj">.*?</article>', grid_inner, re.S)
+    if not cards:
+        return body
+
+    flagship_map = {}
+    operator_cards = []
+    platform_cards = []
+
+    for card in cards:
+        sm = re.search(r'href="/(project-[a-z0-9-]+)"', card)
+        if not sm:
+            continue
+        slug = sm.group(1)
+        if slug in REMOVED_SLUGS:
+            continue
+        # Ensure uniform <h3> heading inside every project card
+        card = re.sub(r'<h2([^>]*)>(<a href="/project-[^>]+>.*?</a>)</h2>', r'<h3\1>\2</h3>', card)
+        card = card.replace('<h3 class="hh3">', '<h3>')
+        # Inject real logos for flagship products consistently
+        if slug in PROJ_LOGOS:
+            logo_src, logo_alt = PROJ_LOGOS[slug]
+            card = re.sub(
+                r'<div class="pic"><svg[^>]*>.*?</svg></div>',
+                f'<div class="pic"><img src="{logo_src}" alt="{logo_alt}" width="44" height="44" loading="lazy" decoding="async"></div>',
+                card,
+                count=1,
+            )
+        if slug in FLAGSHIP_SLUGS:
+            flagship_map[slug] = card
+        elif slug in OPERATOR_TOOL_SLUGS:
+            operator_cards.append(card)
+        else:
+            platform_cards.append(card)
+
+    flagship_ordered = [flagship_map[s] for s in FLAGSHIP_SLUGS if s in flagship_map]
+
+    sections = []
+    if flagship_ordered:
+        sections.append(
+            '<div class="sec-head proj-group-head"><h2 data-en="Flagship Products" data-bn="মূল প্রোডাক্টসমূহ">Flagship Products</h2>'
+            '<span class="count-pill" data-en="6 live products" data-bn="৬টি মূল প্রোডাক্ট">6 live products</span></div>'
+            '<section class="grid3 flagship-grid">' + "".join(flagship_ordered) + '</section>'
+        )
+    if operator_cards:
+        sections.append(
+            '<div class="sec-head proj-group-head"><h2 data-en="BDRIS &amp; Union Parishad Desk Tools" data-bn="BDRIS ও ইউনিয়ন পরিষদ ডেস্ক টুলস">BDRIS &amp; Union Parishad Desk Tools</h2>'
+            f'<span class="count-pill">{len(operator_cards)} tools</span></div>'
+            '<section class="grid3">' + "".join(operator_cards) + '</section>'
+        )
+    if platform_cards:
+        sections.append(
+            '<div class="sec-head proj-group-head"><h2 data-en="Platform Systems &amp; Engineering Utilities" data-bn="প্ল্যাটফর্ম সিস্টেম ও ইঞ্জিনিয়ারিং টুলস">Platform Systems &amp; Engineering Utilities</h2>'
+            f'<span class="count-pill">{len(platform_cards)} utilities</span></div>'
+            '<section class="grid3">' + "".join(platform_cards) + '</section>'
+        )
+
+    replacement = page_head + "\n" + "\n".join(sections)
+    return body[: m.start()] + replacement + body[m.end() :]
+
+
+def transform_body(body, fname):
+    """Apply P0/P1/P2 markup, heading, CTA, curation, and case-study fixes."""
+    # 1. Heading hierarchy: sidebar name must not be <h2> before page <h1>
+    body = re.sub(
+        r'(<aside[^>]*>.*?)<h2>Md Abdullah Al Emon</h2>',
+        r'\1<p class="hh2 side-name">Md Abdullah Al Emon</p>',
+        body,
+        count=1,
+        flags=re.S,
+    )
+    # Tools sidebar headings before <h1>: replace <h3> with <p class="hh3">
+    body = body.replace('<h3>Categories</h3>', '<p class="hh3">Categories</p>')
+    body = body.replace('<h3 style="font-size:15px">Need a desk tool?</h3>', '<p class="hh3" style="font-size:15px">Need a desk tool?</p>')
+    # Popover headings: replace <h5> with <p class="hh5"> to avoid skipped levels
+    body = body.replace('<h5>MY APPS &amp; TOOLS</h5>', '<p class="hh5">MY APPS &amp; TOOLS</p>')
+    body = body.replace('<h5>MORE</h5>', '<p class="hh5">MORE</p>')
+    # Normalize footer headings so no heading level is skipped after <h2>/<h3>
+    fi = body.find('<footer')
+    if fi >= 0:
+        foot = body[fi:]
+        foot = re.sub(r'<h[3-5]([^>]*)>(EXPLORE|DISCOVER|TOOLS|GET IN TOUCH)</h[3-5]>', r'<p class="hh4 foot-head">\2</p>', foot)
+        body = body[:fi] + foot
+
+    # 2. P1 WhatsApp CTA & copy polish
+    body = body.replace(
+        "Tell me the desk problem that keeps repeating. message me on WhatsApp.",
+        "Tell me the desk problem that keeps repeating. Message me on WhatsApp.",
+    )
+    # Add prominent WhatsApp button right beside Email Me & Facebook in closing CTA
+    body = re.sub(
+        r'(<p>Tell me the desk problem that keeps repeating\. Message me on WhatsApp\.</p>\s*<div class="row">)'
+        r'(<a class="btn btn-green" href="mailto:emonbaluahat@gmail\.com">)',
+        r'\1<a class="btn btn-wa" href="' + WHATSAPP_URL + '" target="_blank" rel="noopener">'
+        r'<svg class="icn" aria-hidden="true" focusable="false"><use href="#i-msg"/></svg>'
+        r'<span data-en="Message on WhatsApp" data-bn="হোয়াটসঅ্যাপে মেসেজ দিন">Message on WhatsApp</span></a>'
+        r'\2',
+        body,
+        count=1,
+    )
+    # Footer WhatsApp plain text -> direct clickable WhatsApp link
+    body = body.replace(
+        '<span>WhatsApp support via Repdoc</span>',
+        f'<a href="{WHATSAPP_URL}" target="_blank" rel="noopener">WhatsApp: {WHATSAPP_NUM} (Repdoc Support)</a>',
+    )
+    # Fix duplicate Facebook CTA sentence
+    body = body.replace(
+        "Product updates, operator tips and new tool releases — new tools and operator tips, in Bangla.",
+        "Product updates, operator tips, and new tool releases — shared regularly in Bangla.",
+    )
+
+    # 3. Remove any cards linking to REMOVED_SLUGS across related-projects & experience listings
+    for rslug in REMOVED_SLUGS:
+        body = re.sub(
+            r'<article class="card[^"]*">.*?href="/' + re.escape(rslug) + r'".*?</article>',
+            '',
+            body,
+            flags=re.S,
+        )
+
+    # 4. Curate /projects into Flagship vs Secondary groups
+    if fname == "projects.html":
+        body = curate_projects_page(body)
+
+    # 5. Enrich flagship case study pages (verified facts only)
+    if fname in CASE_STUDIES:
+        cs = CASE_STUDIES[fname]
+        if cs["logo"]:
+            lsrc, lalt = cs["logo"]
+            body = re.sub(
+                r'<div class="proj-logo"><svg[^>]*>.*?</svg></div>',
+                f'<div class="proj-logo has-logo"><img src="{lsrc}" alt="{lalt}" width="52" height="52" decoding="async"></div>',
+                body,
+                count=1,
+            )
+        # Fill 4th meta-box so 2x2 grid has zero empty slot
+        lbl, val = cs["extra_meta"]
+        body = body.replace(
+            '</div><div class="btn-row">',
+            f'<div class="meta-box"><small>{lbl}</small><b>{val}</b></div></div>'
+            + cs["sections_html"]
+            + '<div class="btn-row">',
+            1,
+        )
+        # Add direct WhatsApp inquiry button in case study CTA row
+        body = body.replace(
+            '<a class="btn btn-ghost" href="/projects">All Projects</a>',
+            f'<a class="btn btn-wa" href="{WHATSAPP_URL}" target="_blank" rel="noopener">'
+            '<svg class="icn" aria-hidden="true" focusable="false"><use href="#i-msg"/></svg>'
+            '<span data-en="Ask on WhatsApp" data-bn="হোয়াটসঅ্যাপে জিজ্ঞেস করুন">Ask on WhatsApp</span></a>'
+            '<a class="btn btn-ghost" href="/projects">All Projects</a>',
+            1,
+        )
+
+    # 6. Fix /about FIND ME ONLINE: descriptive aria-labels/titles & drop self-link duplicate
+    if fname == "about.html":
+        body = re.sub(
+            r'<a class="soc" href="https://udcemon\.me"[^>]*>.*?</a>',
+            '',
+            body,
+            flags=re.S,
+        )
+        def _label_soc(m):
+            tag = m.group(0)
+            hm = re.search(r'href="([^"]+)"', tag)
+            if not hm:
+                return tag
+            href = hm.group(1)
+            info = ABOUT_SOCIAL_LABELS.get(href)
+            if not info:
+                return tag
+            aria, tip = info
+            tag = re.sub(r'aria-label="[^"]*"', f'aria-label="{aria}" title="{tip}"', tag)
+            if 'title="' not in tag:
+                tag = tag.replace('<a ', f'<a title="{tip}" ', 1)
+            return tag
+        body = re.sub(
+            r'(<div class="about-socials">)(.*?)(</div>)',
+            lambda m: m.group(1) + re.sub(r'<a class="soc"[^>]*>.*?</a>', _label_soc, m.group(2), flags=re.S) + m.group(3),
+            body,
+            flags=re.S,
+        )
+
+    # 7. Standardize any remaining card heading anomalies on non-projects pages
+    body = body.replace('<h2 class="hh3"><a href="/project-', '<h3><a href="/project-')
+    body = re.sub(r'(<h3><a href="/project-[^>]+>[^<]+</a>)</h2>', r'\1</h3>', body)
+
+    return body
+
+
+def patch_init_js(init_js):
+    """Clean .html links in init_js, remove private projects from search index, and wire /bn/ language switcher."""
+    # Remove private/preview entries from SITE_INDEX
+    for rslug in REMOVED_SLUGS:
+        init_js = re.sub(r'\["[^"]*","[^"]*","' + re.escape(rslug) + r'\.html","[^"]*"\],?\s*', '', init_js)
+        init_js = re.sub(r'\["[^"]*",\s*"[^"]*",\s*"' + re.escape(rslug) + r'\.html",\s*"[^"]*"\],?\s*', '', init_js)
+
+    # Replace internal .html URLs in JS arrays/templates with clean canonical URLs
+    init_js = init_js.replace('"index.html"', '"/"')
+    init_js = re.sub(r'"([a-z0-9-]+)\.html"', r'"/\1"', init_js)
+    init_js = re.sub(r"'([a-z0-9-]+)\.html'", r"'/\1'", init_js)
+
+    # Fix bottom-nav active logic to also recognize /bn and /bn/<slug>
+    init_js = init_js.replace(
+        "const slug=(location.pathname.replace(/^\\//,'').replace(/\\.html$/,'')||'index');",
+        "const slug=(location.pathname.replace(/^\\/bn(?:\\/|$)/,'').replace(/^\\//,'').replace(/\\.html$/,'').replace(/\\/$/,'')||'index');",
+    )
+
+    # Make /bn/ URL authoritative for Bangla mode + navigate cleanly on EN/বাং click
+    bn_slugs_js = json.dumps(sorted([f[:-5] for f in BN_PAGES]))
+    init_js = init_js.replace(
+        "let bn=document.documentElement.lang==='bn';\n try{const saved=localStorage.getItem('emon-lang');if(saved)bn=saved==='bn'}catch(e){}\n setLang(bn);",
+        "const isBnPath=/^\\/bn(\\/|$)/.test(location.pathname);\n"
+        " let bn=isBnPath||document.documentElement.lang==='bn';\n"
+        " try{if(!isBnPath){const saved=localStorage.getItem('emon-lang');if(saved)bn=saved==='bn';}else{localStorage.setItem('emon-lang','bn');}}catch(e){}\n"
+        " setLang(bn);",
+    )
+    init_js += f"""
+(function(){{
+ if(window.__bnSwitchHooked)return;window.__bnSwitchHooked=true;
+ var BN_SET=new Set({bn_slugs_js});
+ document.addEventListener('click',function(e){{
+  var btn=e.target&&e.target.closest?e.target.closest('.lang button[data-lang]'):null;
+  if(!btn)return;
+  var wantBn=btn.getAttribute('data-lang')==='bn';
+  var p=location.pathname.replace(/\\.html$/,'').replace(/\\/$/,'')||'/';
+  var inBn=(p==='/bn'||p.indexOf('/bn/')===0);
+  var slug=inBn?(p.replace(/^\\/bn\\/?/,'')||'index'):(p.replace(/^\\//,'')||'index');
+  if(!BN_SET.has(slug))return;
+  try{{localStorage.setItem('emon-lang',wantBn?'bn':'en');}}catch(err){{}}
+  if(wantBn&&!inBn){{
+   e.preventDefault();e.stopImmediatePropagation();
+   location.href=(slug==='index'?'/bn/':'/bn/'+slug);
+  }}else if(!wantBn&&inBn){{
+   e.preventDefault();e.stopImmediatePropagation();
+   location.href=(slug==='index'?'/':'/'+slug);
+  }}
+ }},true);
+}})();
+"""
+    return init_js
+
+
+def patch_router_js(router_js):
+    """Add /bn/ route awareness and subtle HyperOS 4 / iOS 3D pointer micro-tilt on desktop cards."""
+    # Support /bn/ paths cleanly in router_js
+    router_js = router_js.replace(
+        "function fileFor(path){var slug=path.replace(/^\\//,'').replace(/\\/$/,'');\n  if(!slug)return 'index.html'; if(/\\.html$/.test(slug))return slug; return slug+'.html';}",
+        "function fileFor(path){var p=path.replace(/^\\//,'').replace(/\\/$/,'');\n"
+        "  if(!p)return 'index.html';\n"
+        "  if(p==='bn')return 'bn/index.html';\n"
+        "  if(/\\.html$/.test(p))return p;\n"
+        "  return p+'.html';}",
+    )
+    router_js = router_js.replace(
+        "function cleanFor(file){return file==='index.html'?'/':'/'+file.replace(/\\.html$/,'');}",
+        "function cleanFor(file){if(file==='index.html')return '/';if(file==='bn/index.html')return '/bn/';return '/'+file.replace(/\\.html$/,'');}",
+    )
+    router_js = router_js.replace(
+        "var m=/^(?:\\/)?([a-z0-9-]+)(?:\\.html)?(?:#(.+))?$/.exec(href);",
+        "var m=/^(?:\\/)?((?:bn\\/)?[a-z0-9-]+|bn)(?:\\.html)?(?:#(.+))?$/.exec(href);",
+    )
+    router_js = router_js.replace(
+        "go(m[1]==='index'?'index.html':m[1]+'.html',m[2]||null,true);",
+        "go(m[1]==='index'?'index.html':(m[1]==='bn'?'bn/index.html':m[1]+'.html'),m[2]||null,true);",
+    )
+    router_js = router_js.replace(
+        "var f=m[1]==='index'?'index.html':m[1]+'.html';",
+        "var f=m[1]==='index'?'index.html':(m[1]==='bn'?'bn/index.html':m[1]+'.html');",
+    )
+    router_js = router_js.replace(
+        "document.body.className=doc.body.className;",
+        "document.documentElement.lang=doc.documentElement.lang||'en';document.body.className=doc.body.className;",
+    )
+    # Add subtle HyperOS 4 / iOS dimensional 3D tilt micro-interaction on hover-capable desktop devices
+    router_js += r"""
+(function(){
+ if(window.__tiltInit)return;window.__tiltInit=true;
+ if(!window.matchMedia||!matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var active=null;
+ document.addEventListener('pointermove',function(e){
+  var card=e.target&&e.target.closest?e.target.closest('.card.proj,.card.serv,.card.exp,.card.tile,.card.case-box'):null;
+  if(active&&active!==card){active.style.removeProperty('--rx');active.style.removeProperty('--ry');active.classList.remove('is-tilting');active=null;}
+  if(!card)return;
+  active=card;
+  var r=card.getBoundingClientRect();
+  var px=(e.clientX-r.left)/r.width-.5;
+  var py=(e.clientY-r.top)/r.height-.5;
+  card.style.setProperty('--rx',(-py*5.5).toFixed(2)+'deg');
+  card.style.setProperty('--ry',(px*5.5).toFixed(2)+'deg');
+  card.classList.add('is-tilting');
+ },{passive:true});
+ document.addEventListener('pointerleave',function(){
+  if(active){active.style.removeProperty('--rx');active.style.removeProperty('--ry');active.classList.remove('is-tilting');active=null;}
+ },true);
+})();
+"""
+    return router_js
+
+
+# HyperOS 4 + iOS-inspired visual language + P1/P2 layout & overlap fixes
+HYPEROS_CSS = """
+/* ==========================================================================
+   HYPEROS 4 + iOS-INSPIRED VISUAL LANGUAGE & RESPONSIVE LAYOUT FIXES
+   Preserves warm cream/maroon palette, elevates depth, glassmorphism & UX
+   ========================================================================== */
+:root{
+  --glass-bg:rgba(255,253,249,.76);
+  --glass-bg-strong:rgba(255,252,246,.88);
+  --glass-border:rgba(127,29,29,.12);
+  --glass-highlight:rgba(255,255,255,.82);
+  --elev-1:0 8px 24px -10px rgba(95,18,18,.12),0 1px 2px rgba(28,26,23,.05);
+  --elev-2:0 20px 40px -16px rgba(95,18,18,.20),0 4px 12px -4px rgba(28,26,23,.08);
+  --spring:cubic-bezier(.22,1,.36,1);
+}
+body.dark{
+  --glass-bg:rgba(29,24,21,.76);
+  --glass-bg-strong:rgba(24,20,18,.88);
+  --glass-border:rgba(217,140,122,.16);
+  --glass-highlight:rgba(255,247,234,.08);
+  --elev-1:0 10px 28px -12px rgba(0,0,0,.48),0 1px 2px rgba(0,0,0,.35);
+  --elev-2:0 22px 46px -14px rgba(0,0,0,.64),0 6px 14px -4px rgba(0,0,0,.45);
+}
+
+/* Smooth scrolling + floating bottom nav clearance (fixes overlap on all pages) */
+html{scroll-padding-bottom:112px}
+body{padding-bottom:128px!important}
+footer{margin-bottom:24px}
+
+/* Refined HyperOS 4 / iOS glass cards with specular inner top highlight */
+.card{
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px) saturate(155%);
+  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  box-shadow:var(--elev-1),inset 0 1px 0 var(--glass-highlight);
+  min-width:0;
+  transition:transform .34s var(--spring),box-shadow .34s var(--spring),border-color .28s ease;
+}
+.card.proj,.card.serv,.card.exp,.card.tile,.case-box{
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.card.proj:hover,.card.serv:hover,.card.exp:hover,.card.tile:hover,.case-box:hover{
+  border-color:rgba(127,29,29,.26);
+  box-shadow:var(--elev-2),inset 0 1px 0 var(--glass-highlight);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
+}
+body.dark .card.proj:hover,body.dark .card.serv:hover,body.dark .card.exp:hover,body.dark .card.tile:hover{
+  border-color:rgba(217,140,122,.34);
+}
+.card.is-tilting{transition:transform .12s ease-out,box-shadow .24s var(--spring),border-color .24s ease}
+
+/* Elevated tactile capsule buttons + WhatsApp primary button */
+.btn{
+  border-radius:999px;
+  transition:transform .24s var(--spring),box-shadow .24s var(--spring),background-color .2s ease,color .2s ease,border-color .2s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-wa{
+  background:linear-gradient(135deg,#15803d,#166534);
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 10px 20px -8px rgba(21,128,61,.55),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn-wa:hover{
+  background:linear-gradient(135deg,#166534,#14532d);
+  transform:translateY(-2px);
+  box-shadow:0 14px 26px -8px rgba(21,128,61,.65);
+}
+
+/* Frosted HyperOS 4 / iOS floating bottom dock */
+.bottomnav{
+  background:var(--glass-bg-strong)!important;
+  backdrop-filter:blur(22px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
+  border:1px solid var(--glass-border)!important;
+  border-radius:24px!important;
+  box-shadow:0 18px 38px -12px rgba(95,18,18,.26),0 4px 12px rgba(0,0,0,.08),inset 0 1px 0 var(--glass-highlight)!important;
+}
+.bottomnav a,.bottomnav button{
+  border-radius:16px!important;
+  transition:transform .22s var(--spring),background-color .22s ease,color .22s ease;
+}
+.bottomnav a:active,.bottomnav button:active{transform:scale(.94)}
+.bottomnav a.on,.bottomnav button.on{
+  background:rgba(127,29,29,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+}
+body.dark .bottomnav a.on,body.dark .bottomnav button.on{
+  background:rgba(217,140,122,.18);
+}
+
+/* Frosted mobile/sticky headers */
+.mhead,.tools-head,.topbar{
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+}
+
+/* Sidebar brand name (replaces <h2> before <h1>) */
+.side-name{
+  font-size:20px;font-weight:800;line-height:1.25;margin:10px 0 4px;color:var(--ink);
+}
+.foot-head{
+  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 10px;
+}
+
+/* P1/P2 FIX: Prevent 3-column desktop grid cramping & card action clipping inside sidebar layout */
+.grid3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  padding:0;
+}
+@media(min-width:1025px) and (max-width:1379px){
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:1024px) and (min-width:641px){
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+  .grid3{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* P1/P2 FIX: Service card action row never overflows right edge */
+.serv,.proj,.exp{overflow:hidden;min-width:0;box-sizing:border-box}
+.serv .acts,.serv .row,.card .row{
+  display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0;
+}
+.serv .acts a,.serv .row a{white-space:nowrap;flex-shrink:0}
+.serv .det,.serv .det2{margin-left:auto}
+
+/* P1/P2 FIX: Experience card badges sit cleanly above title instead of squeezing/clipping */
+.exp .top,.exp .exp-top{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+}
+.exp .badge,.exp .tag,.exp .tag2{
+  align-self:flex-start;max-width:100%;white-space:nowrap;
+}
+.exp h3,.exp .role{
+  word-break:normal;overflow-wrap:break-word;line-height:1.28;
+}
+
+/* P2 FIX: Tighten vertical spacing below hero so no tall blank gap appears */
+.hero{margin-bottom:14px}
+.stats{min-height:0;margin-top:12px}
+.connect{min-height:0;margin-top:12px}
+
+/* Curated /projects section headings */
+.proj-group-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:24px 2px 12px;flex-wrap:wrap;
+}
+.proj-group-head h2{margin:0;font-size:20px;font-weight:800;color:var(--ink)}
+.count-pill{
+  display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;
+  font-size:12px;font-weight:700;background:var(--tint2);color:var(--green-d);
+  border:1px solid var(--glass-border);
+}
+.flagship-grid .card.proj{
+  border-color:rgba(127,29,29,.22);
+}
+.card.proj .pic img{
+  width:44px;height:44px;object-fit:contain;border-radius:10px;
+}
+
+/* Flagship Case Study detail layout */
+.detail-hero .proj-logo.has-logo{
+  background:var(--card);border:1px solid var(--glass-border);padding:6px;
+  box-shadow:var(--elev-1);
+}
+.detail-hero .proj-logo.has-logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.case-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;margin:20px 0;
+}
+.case-box{
+  background:var(--soft);border:1px solid var(--glass-border);border-radius:16px;
+  padding:16px 18px;
+}
+body.dark .case-box{background:rgba(255,247,234,.04)}
+.case-box h2{font-size:15px;font-weight:800;margin:0 0 8px;color:var(--green-d)}
+.case-box p,.case-box li{font-size:13.5px;line-height:1.6;color:var(--body);margin:0}
+.case-box ul{padding-left:18px;margin:0;display:grid;gap:6px}
+
+/* P2 FIX: /about banner portrait head clearance & balanced FIND ME ONLINE grid */
+.about-hero img,.about-banner img,.portrait img{object-position:center 14%}
+.about-socials{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
+  gap:8px;max-width:100%;
+}
+.about-socials .soc{width:100%;height:44px;border-radius:13px}
+
+/* Respect reduced motion */
+@media(prefers-reduced-motion:reduce){
+  .card,.card:hover,.btn,.bottomnav a,.bottomnav button{transition:none!important;transform:none!important}
+}
+"""
