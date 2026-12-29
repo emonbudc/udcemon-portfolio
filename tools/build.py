@@ -589,7 +589,7 @@ body.dark .stack-group .skill-chip svg{color:#d98c7a}
 # small teal (#ff5252) 15px bold text -> darker red for 4.5:1
 css = css.replace("color:var(--teal);font-weight:800;font-size:15px",
                   "color:var(--green-d);font-weight:800;font-size:15px")
-css_all = css + "\n" + fix_style + "\n" + css_extra + "\n" + MU.HYPEROS_CSS
+css_all = MU.upgrade_css(css + "\n" + fix_style + "\n" + css_extra)
 def _alias_headings(css_text):
     def repl(m):
         sel, brace = m.group(1), m.group(2)
@@ -1415,7 +1415,7 @@ def page_html(fname, title, cls, shell_idx, desc, main, is_bn=False, pretranslat
 <meta name="twitter:description" content="{html.escape(desc, quote=True)}">
 <meta name="twitter:image" content="https://udcemon.me/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
-<meta name="theme-color" content="#fff7ea">
+<meta name="theme-color" content="#0a66ff">
 <meta property="og:site_name" content="Md Abdullah Al Emon"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Md Abdullah Al Emon — Web & Android Developer">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="ard" type="application/json" href="/.well-known/ard.json">

@@ -808,83 +808,245 @@ def patch_router_js(router_js):
 # HyperOS 4 + iOS-inspired visual language + P1/P2 layout & overlap fixes
 HYPEROS_CSS = """
 /* ==========================================================================
-   HYPEROS 4 + iOS-INSPIRED VISUAL LANGUAGE & RESPONSIVE LAYOUT FIXES
-   Preserves warm cream/maroon palette, elevates depth, glassmorphism & UX
+   HYPEROS 4 SOFT LIGHT GLASS THEME + SF PRO (iOS 15.5) + iOS-STYLE SQUIRCLE ICONS
+   Skin-only visual layer: preserves layout, section order, copy, logos & SEO
    ========================================================================== */
 :root{
-  --glass-bg:rgba(255,253,249,.76);
-  --glass-bg-strong:rgba(255,252,246,.88);
-  --glass-border:rgba(127,29,29,.12);
-  --glass-highlight:rgba(255,255,255,.82);
-  --elev-1:0 8px 24px -10px rgba(95,18,18,.12),0 1px 2px rgba(28,26,23,.05);
-  --elev-2:0 20px 40px -16px rgba(95,18,18,.20),0 4px 12px -4px rgba(28,26,23,.08);
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Kohinoor Bangla","Bangla Sangam MN","Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;
+  --bg:#f2f6fc;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --body:#334155;
+  --muted:#52637a;
+  --faint:#64748b;
+  --line:#dbe5f4;
+  --line2:#e9f0fa;
+  --green:#0a66ff;
+  --green-d:#004ecc;
+  --teal:#0284c7;
+  --tint:rgba(10,102,255,.10);
+  --tint2:#e8f1ff;
+  --soft:#f6f9fe;
+  --soft2:#eaf1fb;
+  --shadow:0 1px 2px rgba(15,23,42,.06);
+  --glass-bg:rgba(255,255,255,.76);
+  --glass-bg-strong:rgba(248,251,255,.88);
+  --glass-border:rgba(10,102,255,.14);
+  --glass-highlight:rgba(255,255,255,.94);
+  --elev-1:0 8px 24px -10px rgba(10,102,255,.14),0 1px 2px rgba(15,23,42,.05);
+  --elev-2:0 20px 44px -14px rgba(10,102,255,.24),0 4px 12px -4px rgba(15,23,42,.08);
   --spring:cubic-bezier(.22,1,.36,1);
 }
 body.dark{
-  --glass-bg:rgba(29,24,21,.76);
-  --glass-bg-strong:rgba(24,20,18,.88);
-  --glass-border:rgba(217,140,122,.16);
-  --glass-highlight:rgba(255,247,234,.08);
-  --elev-1:0 10px 28px -12px rgba(0,0,0,.48),0 1px 2px rgba(0,0,0,.35);
-  --elev-2:0 22px 46px -14px rgba(0,0,0,.64),0 6px 14px -4px rgba(0,0,0,.45);
+  --bg:#080d1a;
+  --card:#10192d;
+  --ink:#f1f5ff;
+  --body:#cbd5e8;
+  --muted:#94a6c4;
+  --faint:#6c80a3;
+  --line:#1e2d4d;
+  --line2:#16223b;
+  --green:#3b8bff;
+  --green-d:#60a5fa;
+  --teal:#38bdf8;
+  --tint:rgba(59,139,255,.16);
+  --tint2:#112242;
+  --soft:#0d1526;
+  --soft2:#13203a;
+  --shadow:0 1px 2px rgba(0,0,0,.40);
+  --glass-bg:rgba(16,25,45,.76);
+  --glass-bg-strong:rgba(12,19,36,.88);
+  --glass-border:rgba(96,165,250,.20);
+  --glass-highlight:rgba(219,234,254,.12);
+  --elev-1:0 10px 28px -12px rgba(0,0,0,.52),0 1px 2px rgba(0,0,0,.35);
+  --elev-2:0 22px 46px -14px rgba(5,16,42,.72),0 6px 14px -4px rgba(0,0,0,.48);
 }
 
-/* Smooth scrolling + floating bottom nav clearance (fixes overlap on all pages) */
-html{scroll-padding-bottom:112px}
-body{padding-bottom:128px!important}
+/* SF Pro (iOS 15.5) + Kohinoor Bangla typography across English & Bengali */
+html,body,button,input,select,textarea{
+  font-family:var(--font-sans)!important;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,.hh1,.hh2,.side-name{letter-spacing:-0.022em}
+html[lang="bn"] body,html[lang="bn"] p,html[lang="bn"] li,.bn-tx{line-height:1.68;letter-spacing:0}
+.card.stat b{font-variant-numeric:tabular-nums;color:var(--green)}
+
+/* HyperOS 4 ambient sky-blue light field + floating bottom dock clearance */
+html{scroll-padding-bottom:116px}
+body{
+  padding-bottom:128px!important;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(960px 540px at 12% -6%,rgba(10,102,255,.13),transparent 62%),
+    radial-gradient(820px 520px at 92% 4%,rgba(56,189,248,.12),transparent 60%),
+    radial-gradient(700px 460px at 50% 100%,rgba(59,130,246,.08),transparent 65%);
+  background-attachment:fixed;
+}
+body.dark{
+  background-image:
+    radial-gradient(960px 540px at 12% -6%,rgba(59,139,255,.18),transparent 62%),
+    radial-gradient(820px 520px at 92% 4%,rgba(14,165,233,.14),transparent 60%),
+    radial-gradient(700px 460px at 50% 100%,rgba(37,99,235,.12),transparent 65%);
+}
 footer{margin-bottom:24px}
 
-/* Refined HyperOS 4 / iOS glass cards with specular inner top highlight */
+/* HyperOS 4 Soft Light Glass cards with specular inner top highlight & luminous hover */
 .card{
+  position:relative;
   background:var(--glass-bg);
-  backdrop-filter:blur(16px) saturate(155%);
-  -webkit-backdrop-filter:blur(16px) saturate(155%);
+  backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
   border:1px solid var(--glass-border);
-  border-radius:20px;
+  border-radius:22px;
   box-shadow:var(--elev-1),inset 0 1px 0 var(--glass-highlight);
   min-width:0;
   transition:transform .34s var(--spring),box-shadow .34s var(--spring),border-color .28s ease;
 }
-.card.proj,.card.serv,.card.exp,.card.tile,.case-box{
+.card.proj,.card.svc,.card.serv,.card.exp,.card.tile,.card.stat,.card.focus-card,.case-box{
   transform-style:preserve-3d;
   will-change:transform;
 }
-.card.proj:hover,.card.serv:hover,.card.exp:hover,.card.tile:hover,.case-box:hover{
-  border-color:rgba(127,29,29,.26);
+.card.proj:hover,.card.svc:hover,.card.serv:hover,.card.exp:hover,.card.tile:hover,.card.stat:hover,.card.focus-card:hover,.case-box:hover{
+  border-color:rgba(10,102,255,.34);
   box-shadow:var(--elev-2),inset 0 1px 0 var(--glass-highlight);
   transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
 }
-body.dark .card.proj:hover,body.dark .card.serv:hover,body.dark .card.exp:hover,body.dark .card.tile:hover{
-  border-color:rgba(217,140,122,.34);
+body.dark .card.proj:hover,body.dark .card.svc:hover,body.dark .card.serv:hover,body.dark .card.exp:hover,body.dark .card.tile:hover,body.dark .card.stat:hover,body.dark .card.focus-card:hover{
+  border-color:rgba(96,165,250,.45);
 }
 .card.is-tilting{transition:transform .12s ease-out,box-shadow .24s var(--spring),border-color .24s ease}
 
-/* Elevated tactile capsule buttons + WhatsApp primary button */
-.btn{
+/* Sidebar avatar ring & availability pill */
+aside.card .avatar{
+  border:3px solid rgba(255,255,255,.92);
+  box-shadow:0 10px 26px -8px rgba(10,102,255,.32),0 0 0 1px rgba(10,102,255,.18);
+}
+body.dark aside.card .avatar{
+  border-color:rgba(96,165,250,.35);
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.6);
+}
+.avail{
+  background:rgba(22,163,74,.10);
+  border:1px solid rgba(22,163,74,.22);
+  border-radius:999px;
+}
+
+/* Original iOS-Style Squircle Icon System (uniform shape, size, specular depth; preserves original logos) */
+.card.stat .ic,
+.card.svc .ic,
+.card.serv .ic,
+.card.exp .logo,
+.tile .ic,
+.card.focus-card .ic,
+.fbcard .ic,
+.cta-card .ic{
+  width:42px;height:42px;min-width:42px;
+  border-radius:13px!important;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#0a66ff,#38bdf8)!important;
+  color:#ffffff!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  box-shadow:0 8px 18px -6px rgba(10,102,255,.46),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  transition:transform .24s var(--spring),box-shadow .24s var(--spring);
+}
+.card.stat .ic svg,.card.svc .ic svg,.card.serv .ic svg,.card.exp .logo svg,.tile .ic svg,.card.focus-card .ic svg,.fbcard .ic svg,.cta-card .ic svg{
+  width:20px;height:20px;stroke-width:1.9;color:#ffffff;stroke:currentColor;
+}
+/* Harmonious iOS-style squircle palette variations across grid cards */
+.card.stat:nth-child(2) .ic,.card.svc:nth-child(2) .ic,.card.exp:nth-child(2) .logo,.tile:nth-child(2) .ic,.card.focus-card:nth-child(2) .ic{
+  background:linear-gradient(145deg,#2563eb,#6366f1)!important;
+  box-shadow:0 8px 18px -6px rgba(79,70,229,.42),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+.card.stat:nth-child(3) .ic,.card.svc:nth-child(3) .ic,.card.exp:nth-child(3) .logo,.tile:nth-child(3) .ic,.card.focus-card:nth-child(3) .ic{
+  background:linear-gradient(145deg,#0284c7,#06b6d4)!important;
+  box-shadow:0 8px 18px -6px rgba(6,182,212,.42),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+.card.stat:nth-child(4) .ic,.tile:nth-child(4) .ic{
+  background:linear-gradient(145deg,#0d9488,#14b8a6)!important;
+  box-shadow:0 8px 18px -6px rgba(13,148,136,.40),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+.tile:nth-child(5) .ic{
+  background:linear-gradient(145deg,#1d4ed8,#3b82f6)!important;
+}
+.tile:nth-child(6) .ic{
+  background:linear-gradient(145deg,#0369a1,#38bdf8)!important;
+}
+
+/* Social & Connect iOS-style frosted glass squircle tiles */
+.soc,#connectRow a,.circbtn{
+  border-radius:13px!important;
+  background:var(--glass-bg-strong)!important;
+  border:1px solid var(--glass-border)!important;
+  color:var(--green-d)!important;
+  box-shadow:0 4px 12px -4px rgba(10,102,255,.14),inset 0 1px 0 var(--glass-highlight)!important;
+  transition:transform .22s var(--spring),background-color .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease;
+}
+.soc:hover,#connectRow a:hover,.circbtn:hover{
+  transform:translateY(-2px);
+  border-color:rgba(10,102,255,.38)!important;
+  background:linear-gradient(145deg,#0a66ff,#2563eb)!important;
+  color:#ffffff!important;
+  box-shadow:0 10px 20px -6px rgba(10,102,255,.45)!important;
+}
+body.dark .soc,body.dark #connectRow a,body.dark .circbtn{color:#93c5fd!important}
+
+/* Signature HyperOS 4 blue liquid-glass banners (.fbcard & .cta-card) */
+.card.fbcard{
+  background:linear-gradient(135deg,rgba(10,102,255,.10),rgba(56,189,248,.12),rgba(255,255,255,.82))!important;
+  border-color:rgba(10,102,255,.22)!important;
+}
+body.dark .card.fbcard{
+  background:linear-gradient(135deg,rgba(10,102,255,.24),rgba(56,189,248,.14),rgba(16,25,45,.84))!important;
+  border-color:rgba(96,165,250,.32)!important;
+}
+.card.cta-card{
+  background:linear-gradient(155deg,rgba(255,255,255,.86),rgba(232,241,255,.84))!important;
+  border-color:rgba(10,102,255,.20)!important;
+}
+body.dark .card.cta-card{
+  background:linear-gradient(155deg,rgba(16,25,45,.86),rgba(17,34,66,.84))!important;
+  border-color:rgba(96,165,250,.28)!important;
+}
+
+/* Elevated tactile capsule buttons + HyperOS 4 Electric Blue primary & WhatsApp CTA */
+.btn,.pill{
   border-radius:999px;
   transition:transform .24s var(--spring),box-shadow .24s var(--spring),background-color .2s ease,color .2s ease,border-color .2s ease;
 }
-.btn:active{transform:scale(.97)}
-.btn-wa{
-  background:linear-gradient(135deg,#15803d,#166534);
+.btn:active,.pill:active{transform:scale(.97)}
+.btn.pri,.btn-pri,.btn.primary,.fbcard .btn{
+  background:linear-gradient(135deg,#0a66ff,#0052d9)!important;
   color:#fff!important;
-  border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 10px 20px -8px rgba(21,128,61,.55),inset 0 1px 0 rgba(255,255,255,.25);
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:0 10px 22px -8px rgba(10,102,255,.54),inset 0 1px 0 rgba(255,255,255,.32)!important;
 }
-.btn-wa:hover{
-  background:linear-gradient(135deg,#166534,#14532d);
+.btn.pri:hover,.btn-pri:hover,.btn.primary:hover,.fbcard .btn:hover{
+  background:linear-gradient(135deg,#1d74ff,#004ecc)!important;
   transform:translateY(-2px);
-  box-shadow:0 14px 26px -8px rgba(21,128,61,.65);
+  box-shadow:0 14px 28px -8px rgba(10,102,255,.64)!important;
+}
+.btn-wa,.pill.g{
+  background:linear-gradient(135deg,#16a34a,#15803d)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:0 10px 20px -8px rgba(21,128,61,.50),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.btn-wa:hover,.pill.g:hover{
+  background:linear-gradient(135deg,#15803d,#166534)!important;
+  transform:translateY(-2px);
+  box-shadow:0 14px 26px -8px rgba(21,128,61,.62)!important;
 }
 
 /* Frosted HyperOS 4 / iOS floating bottom dock */
 .bottomnav{
   background:var(--glass-bg-strong)!important;
-  backdrop-filter:blur(22px) saturate(180%)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
+  backdrop-filter:blur(24px) saturate(190%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(190%)!important;
   border:1px solid var(--glass-border)!important;
-  border-radius:24px!important;
-  box-shadow:0 18px 38px -12px rgba(95,18,18,.26),0 4px 12px rgba(0,0,0,.08),inset 0 1px 0 var(--glass-highlight)!important;
+  border-radius:26px!important;
+  box-shadow:0 18px 40px -12px rgba(10,102,255,.24),0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 var(--glass-highlight)!important;
 }
 .bottomnav a,.bottomnav button{
   border-radius:16px!important;
@@ -892,26 +1054,33 @@ body.dark .card.proj:hover,body.dark .card.serv:hover,body.dark .card.exp:hover,
 }
 .bottomnav a:active,.bottomnav button:active{transform:scale(.94)}
 .bottomnav a.on,.bottomnav button.on{
-  background:rgba(127,29,29,.12);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+  background:linear-gradient(135deg,rgba(10,102,255,.16),rgba(56,189,248,.14))!important;
+  color:var(--green)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72)!important;
 }
 body.dark .bottomnav a.on,body.dark .bottomnav button.on{
-  background:rgba(217,140,122,.18);
+  background:linear-gradient(135deg,rgba(59,139,255,.24),rgba(56,189,248,.16))!important;
+  color:#93c5fd!important;
 }
 
-/* Frosted mobile/sticky headers */
+/* Frosted mobile/sticky headers & language switcher */
 .mhead,.tools-head,.topbar{
   background:var(--glass-bg-strong);
-  backdrop-filter:blur(18px) saturate(170%);
-  -webkit-backdrop-filter:blur(18px) saturate(170%);
+  backdrop-filter:blur(18px) saturate(175%);
+  -webkit-backdrop-filter:blur(18px) saturate(175%);
+}
+.lang button.on{
+  background:linear-gradient(135deg,#0a66ff,#0052d9)!important;
+  color:#ffffff!important;
+  box-shadow:0 4px 12px -4px rgba(10,102,255,.55);
 }
 
 /* Sidebar brand name (replaces <h2> before <h1>) */
 .side-name{
-  font-size:20px;font-weight:800;line-height:1.25;margin:10px 0 4px;color:var(--ink);
+  font-size:20px;font-weight:700;line-height:1.25;margin:10px 0 4px;color:var(--ink);
 }
 .foot-head{
-  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--muted);margin:0 0 10px;
 }
 
@@ -932,43 +1101,50 @@ body.dark .bottomnav a.on,body.dark .bottomnav button.on{
   .grid3{grid-template-columns:minmax(0,1fr)!important}
 }
 
-/* P1/P2 FIX: Service card action row never overflows right edge */
-.serv,.proj,.exp{overflow:hidden;min-width:0;box-sizing:border-box}
-.serv .acts,.serv .row,.card .row{
+/* P1/P2 FIX: Service/Project/Experience card overflow protection */
+.svc,.serv,.proj,.exp{overflow:hidden;min-width:0;box-sizing:border-box}
+.svc .row,.serv .acts,.serv .row,.card .row{
   display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0;
 }
-.serv .acts a,.serv .row a{white-space:nowrap;flex-shrink:0}
+.svc .row a,.serv .acts a,.serv .row a{white-space:nowrap;flex-shrink:0}
 .serv .det,.serv .det2{margin-left:auto}
 
-/* P1/P2 FIX: Experience card badges sit cleanly above title instead of squeezing/clipping */
+/* P1/P2 FIX: Experience card badges sit cleanly above title */
 .exp .top,.exp .exp-top{
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
 }
-.exp .badge,.exp .tag,.exp .tag2{
+.exp .badge,.exp .tag,.exp .tag2,.svc .tag2{
   align-self:flex-start;max-width:100%;white-space:nowrap;
+  background:var(--tint2);color:var(--green-d);border:1px solid var(--glass-border);
+  border-radius:999px;
 }
 .exp h3,.exp .role{
   word-break:normal;overflow-wrap:break-word;line-height:1.28;
 }
 
-/* P2 FIX: Tighten vertical spacing below hero so no tall blank gap appears */
-.hero{margin-bottom:14px}
+/* P2 FIX: Tighten vertical spacing below hero */
+.hero{margin-bottom:14px;border-radius:24px;overflow:hidden}
 .stats{min-height:0;margin-top:12px}
 .connect{min-height:0;margin-top:12px}
 
-/* Curated /projects section headings */
+/* Curated /projects section headings & original product logos preserved */
 .proj-group-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:24px 2px 12px;flex-wrap:wrap;
 }
-.proj-group-head h2{margin:0;font-size:20px;font-weight:800;color:var(--ink)}
+.proj-group-head h2{margin:0;font-size:20px;font-weight:700;color:var(--ink)}
 .count-pill{
   display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;
   font-size:12px;font-weight:700;background:var(--tint2);color:var(--green-d);
   border:1px solid var(--glass-border);
 }
 .flagship-grid .card.proj{
-  border-color:rgba(127,29,29,.22);
+  border-color:rgba(10,102,255,.24);
+}
+.card.proj .pic{
+  border-radius:14px;
+  background:var(--soft);
+  border:1px solid var(--glass-border);
 }
 .card.proj .pic img{
   width:44px;height:44px;object-fit:contain;border-radius:10px;
@@ -977,7 +1153,7 @@ body.dark .bottomnav a.on,body.dark .bottomnav button.on{
 /* Flagship Case Study detail layout */
 .detail-hero .proj-logo.has-logo{
   background:var(--card);border:1px solid var(--glass-border);padding:6px;
-  box-shadow:var(--elev-1);
+  box-shadow:var(--elev-1);border-radius:16px;
 }
 .detail-hero .proj-logo.has-logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .case-grid{
@@ -985,15 +1161,15 @@ body.dark .bottomnav a.on,body.dark .bottomnav button.on{
   gap:14px;margin:20px 0;
 }
 .case-box{
-  background:var(--soft);border:1px solid var(--glass-border);border-radius:16px;
+  background:var(--soft);border:1px solid var(--glass-border);border-radius:18px;
   padding:16px 18px;
 }
-body.dark .case-box{background:rgba(255,247,234,.04)}
-.case-box h2{font-size:15px;font-weight:800;margin:0 0 8px;color:var(--green-d)}
+body.dark .case-box{background:rgba(59,139,255,.06)}
+.case-box h2{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--green-d)}
 .case-box p,.case-box li{font-size:13.5px;line-height:1.6;color:var(--body);margin:0}
 .case-box ul{padding-left:18px;margin:0;display:grid;gap:6px}
 
-/* P2 FIX: /about banner portrait head clearance & balanced FIND ME ONLINE grid */
+/* /about banner portrait head clearance & balanced FIND ME ONLINE grid */
 .about-hero img,.about-banner img,.portrait img{object-position:center 14%}
 .about-socials{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
@@ -1003,6 +1179,28 @@ body.dark .case-box{background:rgba(255,247,234,.04)}
 
 /* Respect reduced motion */
 @media(prefers-reduced-motion:reduce){
-  .card,.card:hover,.btn,.bottomnav a,.bottomnav button{transition:none!important;transform:none!important}
+  .card,.card:hover,.btn,.pill,.soc,#connectRow a,.circbtn,.bottomnav a,.bottomnav button{transition:none!important;transform:none!important}
 }
 """
+
+
+def upgrade_css(css: str) -> str:
+    replacements = [
+        ("#7f1d1d", "#0a66ff"), ("#7F1D1D", "#0a66ff"),
+        ("#5f1212", "#004ecc"), ("#5F1212", "#004ecc"),
+        ("#991b1b", "#0284c7"), ("#991B1B", "#0284c7"),
+        ("#b91c1c", "#2563eb"), ("#d98c7a", "#60a5fa"),
+        ("#f7ecec", "#e8f1ff"), ("#fff7ea", "#f2f6fc"),
+        ("#fffaf2", "#f6f9fe"), ("#f7ead9", "#eaf1fb"),
+        ("#eadfce", "#dbe5f4"), ("#f3e9d7", "#e9f0fa"),
+        ("#2b1214", "#112242"),
+        ("rgba(127,29,29,", "rgba(10,102,255,"),
+        ("rgba(95,18,18,", "rgba(0,78,204,"),
+        ("rgba(153,27,27,", "rgba(2,132,199,"),
+        ("rgba(217,140,122,", "rgba(96,165,250,"),
+    ]
+    for old, new in replacements:
+        css = css.replace(old, new)
+    if "HYPEROS 4 SOFT LIGHT GLASS THEME" not in css:
+        css = css + "\n" + HYPEROS_CSS
+    return css

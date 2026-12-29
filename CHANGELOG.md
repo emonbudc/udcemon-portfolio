@@ -21,3 +21,9 @@
 - **Complete Social Metadata**: Added explicit `twitter:title`, `twitter:description`, `twitter:image`, and `twitter:image:alt` tags across all 353 HTML files.
 - **Layout & Overlap Fixes**: Added `padding-bottom: 128px` + `scroll-padding-bottom: 112px` for floating bottom-nav clearance; switched `.grid3` to 2 columns at `1025px–1379px` inside the sidebar layout to eliminate service/experience card right-edge clipping; stacked `.exp` badges above titles; tightened hero bottom spacing; labeled all `/about` social icons, removed the duplicate self-link, and adjusted portrait framing (`object-position: center 14%`).
 - **HyperOS 4 + iOS Visual Language**: Layered frosted glassmorphism (`backdrop-filter: blur(16px–22px) saturate(155%–180%)`), specular inner top highlights, warm maroon-tinted ambient depth shadows (light + dark modes), frosted floating glass dock, spring-curve transitions, and pointer-responsive 3D card micro-tilt (respecting `prefers-reduced-motion`).
+
+## Approved HyperOS 4 Soft Light Glass Theme Update
+- Applied full HyperOS 4 Soft Light Glass blue visual skin across all 17 homepage sections (light `#F2F6FC` / `#0A66FF` and dark `#080D1A` / `#3B8BFF`).
+- Applied SF Pro (iOS 15.5) + Kohinoor Bangla / Bangla Sangam MN / Hind Siliguri font stack for English and Bengali text.
+- Styled all UI, stat, service, experience, focus, interest, social, and dock icons as consistent original iOS-style squircle badges while preserving the original site logo and product logos untouched.
+- Migrated remaining `#noteGrid` maroon gradients in `init.js` to HyperOS 4 blue gradients.
